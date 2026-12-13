@@ -1,72 +1,92 @@
 {
   "de": {
-    "NSCalendarsFullAccessUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Ihren Kalender.",
-    "NSCalendarsUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Ihren Kalender.",
-    "NSFaceIDUsageDescription": "Erlauben Sie Congregation Planner, Face ID zu verwenden.",
-    "NSRemindersFullAccessUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Erinnerungen.",
-    "NSRemindersUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Erinnerungen."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Ihren Kalender.",
+      "NSCalendarsUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Ihren Kalender.",
+      "NSFaceIDUsageDescription": "Erlauben Sie Congregation Planner, Face ID zu verwenden.",
+      "NSRemindersFullAccessUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Erinnerungen.",
+      "NSRemindersUsageDescription": "Erlauben Sie Congregation Planner den Zugriff auf Erinnerungen."
+    }
   },
   "en": {
-    "NSCalendarsFullAccessUsageDescription": "This app needs access to your calendar to enable helpful features.",
-    "NSCalendarsUsageDescription": "This app needs access to your calendar to enable helpful features.",
-    "NSFaceIDUsageDescription": "Allow $(PRODUCT_NAME) to use Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Allow $(PRODUCT_NAME) to access reminders.",
-    "NSRemindersUsageDescription": "Allow $(PRODUCT_NAME) to access reminders."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "This app needs access to your calendar to enable helpful features.",
+      "NSCalendarsUsageDescription": "This app needs access to your calendar to enable helpful features.",
+      "NSFaceIDUsageDescription": "Allow $(PRODUCT_NAME) to use Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Allow $(PRODUCT_NAME) to access reminders.",
+      "NSRemindersUsageDescription": "Allow $(PRODUCT_NAME) to access reminders."
+    }
   },
   "es": {
-    "NSCalendarsFullAccessUsageDescription": "Permita que Congregation Planner acceda a su calendario.",
-    "NSCalendarsUsageDescription": "Permita que Congregation Planner acceda a su calendario.",
-    "NSFaceIDUsageDescription": "Permita que Congregation Planner use Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Allow  Congregation Planner  to access reminders.",
-    "NSRemindersUsageDescription": "Allow  Congregation Planner  to access reminders."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Permita que Congregation Planner acceda a su calendario.",
+      "NSCalendarsUsageDescription": "Permita que Congregation Planner acceda a su calendario.",
+      "NSFaceIDUsageDescription": "Permita que Congregation Planner use Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Allow  Congregation Planner  to access reminders.",
+      "NSRemindersUsageDescription": "Allow  Congregation Planner  to access reminders."
+    }
   },
   "fr": {
-    "NSCalendarsFullAccessUsageDescription": "Autorisez Congregation Planner à accéder à votre calendrier.",
-    "NSCalendarsUsageDescription": "Autorisez Congregation Planner à accéder à votre calendrier.",
-    "NSFaceIDUsageDescription": "Autorisez Congregation Planner à utiliser Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Autorisez Congregation Planner à accéder aux rappels.",
-    "NSRemindersUsageDescription": "Autorisez Congregation Planner à accéder aux rappels."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Autorisez Congregation Planner à accéder à votre calendrier.",
+      "NSCalendarsUsageDescription": "Autorisez Congregation Planner à accéder à votre calendrier.",
+      "NSFaceIDUsageDescription": "Autorisez Congregation Planner à utiliser Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Autorisez Congregation Planner à accéder aux rappels.",
+      "NSRemindersUsageDescription": "Autorisez Congregation Planner à accéder aux rappels."
+    }
   },
   "it": {
-    "NSCalendarsFullAccessUsageDescription": "Consenti a Congregation Planner di accedere al tuo calendario.",
-    "NSCalendarsUsageDescription": "Consenti a Congregation Planner di accedere al tuo calendario.",
-    "NSFaceIDUsageDescription": "Consenti a Congregation Planner di utilizzare Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Consenti a Congregation Planner di accedere ai promemoria.",
-    "NSRemindersUsageDescription": "Consenti a Congregation Planner di accedere ai promemoria."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Consenti a Congregation Planner di accedere al tuo calendario.",
+      "NSCalendarsUsageDescription": "Consenti a Congregation Planner di accedere al tuo calendario.",
+      "NSFaceIDUsageDescription": "Consenti a Congregation Planner di utilizzare Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Consenti a Congregation Planner di accedere ai promemoria.",
+      "NSRemindersUsageDescription": "Consenti a Congregation Planner di accedere ai promemoria."
+    }
   },
   "ka": {
-    "NSCalendarsFullAccessUsageDescription": "მიეცით Congregation Planner-ს წვდომა თქვენს კალენდარზე.",
-    "NSCalendarsUsageDescription": "მიეცით Congregation Planner-ს წვდომა თქვენს კალენდარზე.",
-    "NSFaceIDUsageDescription": "მიეცით საშუალება Congregation Planner გამოიყენოს Face ID.",
-    "NSRemindersFullAccessUsageDescription": "ნება მიეცით Congregation Planner-ს შეხსენებებზე წვდომა.",
-    "NSRemindersUsageDescription": "ნება მიეცით Congregation Planner-ს შეხსენებებზე წვდომა."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "მიეცით Congregation Planner-ს წვდომა თქვენს კალენდარზე.",
+      "NSCalendarsUsageDescription": "მიეცით Congregation Planner-ს წვდომა თქვენს კალენდარზე.",
+      "NSFaceIDUsageDescription": "მიეცით საშუალება Congregation Planner გამოიყენოს Face ID.",
+      "NSRemindersFullAccessUsageDescription": "ნება მიეცით Congregation Planner-ს შეხსენებებზე წვდომა.",
+      "NSRemindersUsageDescription": "ნება მიეცით Congregation Planner-ს შეხსენებებზე წვდომა."
+    }
   },
   "pl": {
-    "NSCalendarsFullAccessUsageDescription": "Ta aplikacja do przydatnych dla Ciebie funkcji potrzebuje dostępu do kalendarza",
-    "NSCalendarsUsageDescription": "Ta aplikacja do przydatnych dla Ciebie funkcji potrzebuje dostępu do kalendarza",
-    "NSFaceIDUsageDescription": "Pozwól $(PRODUCT_NAME) na używanie Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Pozwól $(PRODUCT_NAME) na dostęp do przypomnień",
-    "NSRemindersUsageDescription": "Pozwól $(PRODUCT_NAME) na dostęp do przypomnień"
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Ta aplikacja do przydatnych dla Ciebie funkcji potrzebuje dostępu do kalendarza",
+      "NSCalendarsUsageDescription": "Ta aplikacja do przydatnych dla Ciebie funkcji potrzebuje dostępu do kalendarza",
+      "NSFaceIDUsageDescription": "Pozwól $(PRODUCT_NAME) na używanie Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Pozwól $(PRODUCT_NAME) na dostęp do przypomnień",
+      "NSRemindersUsageDescription": "Pozwól $(PRODUCT_NAME) na dostęp do przypomnień"
+    }
   },
   "pt": {
-    "NSCalendarsFullAccessUsageDescription": "Permita que Congregation Planner acesse seu calendário.",
-    "NSCalendarsUsageDescription": "Permita que Congregation Planner acesse seu calendário.",
-    "NSFaceIDUsageDescription": "Permitir que Congregation Planner use o Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Permitir que Congregation Planner acesse lembretes.",
-    "NSRemindersUsageDescription": "Permitir que Congregation Planner acesse lembretes."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Permita que Congregation Planner acesse seu calendário.",
+      "NSCalendarsUsageDescription": "Permita que Congregation Planner acesse seu calendário.",
+      "NSFaceIDUsageDescription": "Permitir que Congregation Planner use o Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Permitir que Congregation Planner acesse lembretes.",
+      "NSRemindersUsageDescription": "Permitir que Congregation Planner acesse lembretes."
+    }
   },
   "ro": {
-    "NSCalendarsFullAccessUsageDescription": "Permiteți lui Congregation Planner să vă acceseze calendarul.",
-    "NSCalendarsUsageDescription": "Permiteți lui Congregation Planner să vă acceseze calendarul.",
-    "NSFaceIDUsageDescription": "Permiteți lui Congregation Planner să folosească Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Permiteți lui Congregation Planner să acceseze mementourile.",
-    "NSRemindersUsageDescription": "Permiteți lui Congregation Planner să acceseze mementourile."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Permiteți lui Congregation Planner să vă acceseze calendarul.",
+      "NSCalendarsUsageDescription": "Permiteți lui Congregation Planner să vă acceseze calendarul.",
+      "NSFaceIDUsageDescription": "Permiteți lui Congregation Planner să folosească Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Permiteți lui Congregation Planner să acceseze mementourile.",
+      "NSRemindersUsageDescription": "Permiteți lui Congregation Planner să acceseze mementourile."
+    }
   },
   "sq": {
-    "NSCalendarsFullAccessUsageDescription": "Lejo që Congregation Planner të ketë qasje në kalendarin tënd.",
-    "NSCalendarsUsageDescription": "Lejo që Congregation Planner të ketë qasje në kalendarin tënd.",
-    "NSFaceIDUsageDescription": "Lejo që Congregation Planner të përdorë Face ID.",
-    "NSRemindersFullAccessUsageDescription": "Lejo që Congregation Planner të ketë qasje në kujtesat.",
-    "NSRemindersUsageDescription": "Lejo që Congregation Planner të ketë qasje në kujtesat."
+    "ios": {
+      "NSCalendarsFullAccessUsageDescription": "Lejo që Congregation Planner të ketë qasje në kalendarin tënd.",
+      "NSCalendarsUsageDescription": "Lejo që Congregation Planner të ketë qasje në kalendarin tënd.",
+      "NSFaceIDUsageDescription": "Lejo që Congregation Planner të përdorë Face ID.",
+      "NSRemindersFullAccessUsageDescription": "Lejo që Congregation Planner të ketë qasje në kujtesat.",
+      "NSRemindersUsageDescription": "Lejo që Congregation Planner të ketë qasje në kujtesat."
+    }
   }
 }
