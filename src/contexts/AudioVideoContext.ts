@@ -6,7 +6,7 @@ import { showMessage } from "react-native-flash-message"
 import { IAudioVideo, IAttendant } from "./interfaces"
 import useLocaLization from "../hooks/useLocalization";
 import { audioVideoTranslations } from "../screens/AudioVideo/translations";
-import * as Localization from 'expo-localization';
+import { appLanguage } from "../i18n/languages";
 import { storage } from "../helpers/storage"
 
 const audioVideoTranslate = useLocaLization(audioVideoTranslations)
@@ -75,7 +75,7 @@ const addAudioVideo = (dispatch: Function) => {
         dispatch({ type: "turn_on_loading" });
         const token = await storage.getItem("token", "session");
         const congregationID = await storage.getItem("congregationID");
-        const locale = Localization.getLocales()[0].languageCode!;
+        const locale = appLanguage();
         const response = await territories.post(
           `/meetings/${meetingID}/audioVideo?congregationID=${congregationID}&locale=${locale}`,
           { audioOperator, videoOperator, microphone1Operator, microphone2Operator, meetingDate },
@@ -109,7 +109,7 @@ const addAudioVideo = (dispatch: Function) => {
       try {
         dispatch({ type: "turn_on_loading" });
         const token = await storage.getItem("token", "session");
-        const locale = Localization.getLocales()[0].languageCode!;
+        const locale = appLanguage();
         const congregationID = await storage.getItem("congregationID");
         const response = await territories.put(
           `/meetings/${meetingID}/audioVideo/${meetingAudioVideoID}?congregationID=${congregationID}&locale=${locale}`,

@@ -1,6 +1,8 @@
+import { usePalette } from "../helpers/appearance";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useContext } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import Text from "./ThemedText";
 import { Context as SettingsContext } from "../contexts/SettingsContext";
 
 interface IconLinkProps {
@@ -18,6 +20,7 @@ const IconLink: React.FC<IconLinkProps> = ({
   color,
   isCentered,
 }) => {
+  const palette = usePalette();
   const settingsContext = useContext(SettingsContext);
   return (
     <Pressable onPress={() => onPress()}>
@@ -25,7 +28,7 @@ const IconLink: React.FC<IconLinkProps> = ({
         style={[
           styles.link,
           {
-            color: color || settingsContext.state.mainColor,
+            color: color || (palette.dark ? palette.accent : settingsContext.state.mainColor),
             textAlign: isCentered ? "center" : "left",
             paddingVertical: 10 + settingsContext.state.fontIncrement
           },

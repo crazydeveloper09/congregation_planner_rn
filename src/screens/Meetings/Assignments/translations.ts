@@ -1,5 +1,7 @@
 export const meetingAssignmentTranslations = {
     pl: {
+        formAssignment: "Szczegóły zadania",
+        formPeople: "Uczestnicy",
         successAddMessage: "Poprawnie dodano zadanie na zebraniu",
         successEditMessage: "Poprawnie edytowano zadanie na zebraniu",
         successDeleteMessage: "Poprawnie usunięto zadanie na zebraniu",
@@ -49,6 +51,8 @@ export const meetingAssignmentTranslations = {
         otherParticipantPlaceholder: "Wpisz imię i nazwisko",
     },
     en: {
+        formAssignment: "Assignment details",
+        formPeople: "Participants",
         successAddMessage: "Successfully added meeting assignment",
         successEditMessage: "Successfully edited meeting assignment",
         successDeleteMessage: "Successfully deleted meeting assignment",

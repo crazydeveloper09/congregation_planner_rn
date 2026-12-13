@@ -1,40 +1,41 @@
+import { localizedText } from "../../i18n/text";
+import TopMenu from "../../commonComponents/TopMenu";
+import AuthLayout from "./components/AuthLayout";
+import { NavigationProp } from "@react-navigation/native";
 import React, {useContext, useState} from 'react';
 import { View, StyleSheet, Linking } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { Text } from '@rneui/themed';
 import ButtonC from '../../commonComponents/Button';
 import { Context as AuthContext } from '../../contexts/AuthContext';
-import MyInput from '../../commonComponents/MyInput';
+import AuthInput from "../../commonComponents/OutlinedFormInput";
 import useLocaLization from '../../hooks/useLocalization';
 import { authTranslations } from './translations';
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
-import { useResponsive } from '../../hooks/useResponsive';
 import InfoText from '../../commonComponents/InfoText';
 
 interface CongregationsLoginScreenProps {
-    route: {
-        params: {
-            type: string
-        }
-    }
+    navigation: NavigationProp<any>;
+    route: { params?: { type?: "admin" | "preacher" } };
 }
 
-const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ route }) => {
+const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ route, navigation }) => {
+    const labels = [localizedText("Administrator", "Administrator"), localizedText("Głosiciel", "Publisher")];
+    const [mode, setMode] = useState(route.params?.type ?? "admin");
     const { state, signIn, logInPreacher } = useContext(AuthContext);
     const [ username, setUsername ] = useState<string>('');
     const [ password, setPassword ] = useState<string>('');
     const [ link, setLink ] = useState<string>('')
     const authTranslate = useLocaLization(authTranslations);
     const settingsContext = useContext(SettingsContext);
-    const { isDesktop } = useResponsive();
 
     return (
-        <KeyboardAwareScrollView enableOnAndroid={true} style={styles.container} contentContainerStyle={[{ flex: 1, justifyContent: 'center' },  isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
-            <Text h3 style={[styles.header, { color: settingsContext.state.mainColor, fontSize: 21 + settingsContext.state.fontIncrement }]}>{authTranslate.t('loginHeading')}</Text>
+        <AuthLayout title={authTranslate.t("loginHeaderText")} onBack={() => navigation.goBack()}>
+            <TopMenu state={labels[mode === "admin" ? 0 : 1]} data={labels} icons={["shield-account-outline", "account-outline"]} alignToContent
+                updateState={selected => { if (!state.isLoading) setMode(selected === labels[0] ? "admin" : "preacher"); }} />
             { state.errMessage && <Text style={styles.errMessage}>{state.errMessage}</Text> }
             { state.successMessage && <Text style={styles.successMessage}>{state.successMessage}</Text> }
-            {route.params.type === "admin" ? <>
-            <MyInput 
+            {mode === "admin" ? <>
+            <AuthInput icon="account-outline"
                 label={authTranslate.t('usernameLabel')}
                 placeholder={authTranslate.t('usernamePlaceholder')}
                 value={username}
@@ -42,7 +43,7 @@ const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ rou
                 autoCapitalize='none'
                 autoCorrect={false}
             />
-            <MyInput 
+            <AuthInput icon="lock-outline"
                 label={authTranslate.t('passwordLabel')}
                 placeholder={authTranslate.t('passwordPlaceholder')}
                 value={password}
@@ -61,7 +62,7 @@ const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ rou
                 <ButtonC 
                     title={authTranslate.t('forgotPasswordButtonText')}
                     onPress={() => Linking.openURL("https://www.congregationplanner.pl/forgot")}
-                    isLoading={state.isLoading}
+                    disabled={state.isLoading}
                     color="rgba(0, 0, 0, 0.0)"
                     fontColor={settingsContext.state.mainColor}
                     isTransparent
@@ -69,7 +70,7 @@ const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ rou
             </View>
         
             </> : <>
-                <MyInput 
+                <AuthInput icon="link-variant"
                     label={authTranslate.t('specialLinkLabel')}
                     placeholder={authTranslate.t('specialLinkPlaceholder')}
                     value={link}
@@ -88,7 +89,7 @@ const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ rou
             
             </>}
             
-        </KeyboardAwareScrollView>
+        </AuthLayout>
     )
 }
 

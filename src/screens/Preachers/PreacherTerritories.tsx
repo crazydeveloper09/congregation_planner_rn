@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Alert, FlatList, Share, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, FlatList, Share, StyleSheet, TouchableOpacity, View } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { ScrollView } from "react-native";
 import { Context as TerritoriesContext } from "../../contexts/TerritoriesContext";
 import Loading from "../../commonComponents/Loading";

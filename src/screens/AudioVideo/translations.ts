@@ -1,5 +1,7 @@
 export const audioVideoTranslations = {
     pl: {
+        formOperators: "Operatorzy",
+        formMicrophones: "Mikrofony",
         videoOperatorLabel: "Operator wideo",
         videoOperatorPlaceholder: "Wybierz operatora wideo",
         videoOperatorCounter: "%{name} - %{currentMonth} - był na wideo już %{alreadyAssigned} razy",
@@ -27,6 +29,8 @@ export const audioVideoTranslations = {
         noAssignmentText: "Nie przydzielono"
     },
     en: {
+        formOperators: "Operators",
+        formMicrophones: "Microphones",
         videoOperatorLabel: "Video operator",
         videoOperatorPlaceholder: "Choose video operator",
         videoOperatorCounter: "%{name} - %{currentMonth} - have been on video already %{alreadyAssigned} times",

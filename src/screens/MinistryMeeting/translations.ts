@@ -1,5 +1,6 @@
 export const ministryMeetingsTranslations = {
     pl: {
+        formDetails: "Szczegóły zbiórki",
         sectionText: "Zbiórki",
         navText: "Zbiórki",
         placeLabel: "Miejsce",
@@ -29,6 +30,7 @@ export const ministryMeetingsTranslations = {
         leadChooseTopicText: "Prowadzący sam wybiera temat"
     },
     en: {
+        formDetails: "Field service meeting details",
         sectionText: "Field Service Meetings",
         navText: "FS Meetings",
         placeLabel: "Place",

@@ -1,27 +1,29 @@
+import { themedStyles, usePalette } from "../../helpers/appearance";
+import AuthLayout from "./components/AuthLayout";
+import { NavigationProp, useNavigation } from "@react-navigation/native";
 import React, { useContext } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
 import { Context as AuthContext } from "../../contexts/AuthContext";
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
 import ButtonC from "../../commonComponents/Button";
-import MyInput from "../../commonComponents/MyInput";
+import AuthInput from "../../commonComponents/OutlinedFormInput";
 import useLocaLization from "../../hooks/useLocalization";
 import { authTranslations } from "./translations";
 import { mainTranslations } from "../../../localization";
 import { Checkbox } from 'react-native-paper';
-import { useNavigation } from "@react-navigation/native";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { useResponsive } from "../../hooks/useResponsive";
 
 const CongregationRegisterScreen: React.FC = () => {
+    const styles = useStyles();
+    const palette = usePalette();
     const { registerCongregation, state } = useContext(AuthContext);
     const settingsContext = useContext(SettingsContext)
     const authTranslate = useLocaLization(authTranslations);
     const mainTranslate = useLocaLization(mainTranslations);
-    const navigation = useNavigation()
-    const { isDesktop } = useResponsive();
+    const navigation = useNavigation<NavigationProp<any>>();
 
     const validationSchema = Yup.object().shape({
         congName: Yup.string().required(mainTranslate.t("emptyField")),
@@ -40,7 +42,8 @@ const CongregationRegisterScreen: React.FC = () => {
     });
 
     return (
-        <KeyboardAwareScrollView showsVerticalScrollIndicator={isDesktop} enableOnAndroid style={styles.container} contentContainerStyle={[{ justifyContent: "center" },  isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
+        <AuthLayout step={1} title={authTranslate.t("registerLabel")}
+            onBack={navigation.canGoBack() ? () => navigation.goBack() : undefined} onLogin={() => navigation.navigate("Log in")}>
             <Formik
                 initialValues={{ congName: "", mainAdminEmail: "", secondAdminEmail: "", password: "", repeatPassword: "", termsAccepted: false }}
                 validationSchema={validationSchema}
@@ -52,15 +55,7 @@ const CongregationRegisterScreen: React.FC = () => {
                     <>
                         { state.errMessage && <Text style={styles.errMessage}>{state.errMessage}</Text> }
                         { state.successMessage && <Text style={styles.successMessage}>{state.successMessage}</Text> }
-                        <MyInput
-                            label={authTranslate.t("usernameLabel")}
-                            placeholder={authTranslate.t("congNamePlaceholder")}
-                            value={values.congName}
-                            onChangeText={handleChange("congName")}
-                            onBlur={handleBlur("congName")}
-                            error={touched.congName && errors.congName ? errors.congName : undefined}
-                        />
-                        <MyInput
+                        <AuthInput icon="email-outline"
                             label={authTranslate.t("adminLabel")}
                             placeholder={authTranslate.t("adminPlaceholder")}
                             value={values.mainAdminEmail}
@@ -70,7 +65,7 @@ const CongregationRegisterScreen: React.FC = () => {
                             autoCapitalize="none"
                             error={touched.mainAdminEmail && errors.mainAdminEmail ? errors.mainAdminEmail : undefined}
                         />
-                        <MyInput
+                        <AuthInput icon="email-outline"
                             label={authTranslate.t("secondAdminLabel")}
                             placeholder={authTranslate.t("secondAdminPlaceholder")}
                             value={values.secondAdminEmail}
@@ -80,7 +75,7 @@ const CongregationRegisterScreen: React.FC = () => {
                             autoCapitalize="none"
                             error={touched.secondAdminEmail && errors.secondAdminEmail ? errors.secondAdminEmail : undefined}
                         />
-                        <MyInput 
+                        <AuthInput icon="lock-outline"
                             label={authTranslate.t('passwordLabel')}
                             placeholder={authTranslate.t('passwordPlaceholder')}
                             value={values.password}
@@ -91,7 +86,7 @@ const CongregationRegisterScreen: React.FC = () => {
                             autoCorrect={false}
                             error={touched.password && errors.password ? errors.password : undefined}
                         />
-                        <MyInput 
+                        <AuthInput icon="lock-check-outline"
                             label={authTranslate.t('repeatPasswordLabel')}
                             placeholder={authTranslate.t('repeatPasswordPlaceholder')}
                             value={values.repeatPassword}
@@ -102,7 +97,15 @@ const CongregationRegisterScreen: React.FC = () => {
                             autoCorrect={false}
                             error={touched.repeatPassword && errors.repeatPassword ? errors.repeatPassword : undefined}
                         />
-                        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 10 }}>
+                        <AuthInput icon="account-outline"
+                            label={authTranslate.t("usernameLabel")}
+                            placeholder={authTranslate.t("congNamePlaceholder")}
+                            value={values.congName}
+                            onChangeText={handleChange("congName")}
+                            onBlur={handleBlur("congName")}
+                            error={touched.congName && errors.congName ? errors.congName : undefined}
+                        />
+                        <View style={styles.consent}>
                             <View
                                 style={[
                                 styles.checkboxWrapper,
@@ -112,23 +115,22 @@ const CongregationRegisterScreen: React.FC = () => {
                                 <Checkbox
                                     status={values.termsAccepted ? 'checked' : 'unchecked'}
                                     onPress={() => setFieldValue('termsAccepted', !values.termsAccepted)}
-                                    color={settingsContext.state.mainColor} // tick color
-                                    uncheckedColor={settingsContext.state.mainColor} // outline color when unchecked
+                                    color={palette.accent} // tick color
+                                    uncheckedColor={palette.accent} // outline color when unchecked
                                   
                                 />
                             </View>
 
-                            <Pressable onPress={() => navigation.navigate(`Policy_${mainTranslate.locale}`)}>
-                                <Text>
-                                    {authTranslate.t("privacyAccept")}
-                                    <Text style={{ color: settingsContext.state.mainColor }}>
-                                        {authTranslate.t("privacyPolicy")}
-                                    </Text>
+                            <Text style={styles.consentCopy}>
+                                {authTranslate.t("privacyAccept")}
+                                <Text accessibilityRole="link" style={{ color: palette.accent }}
+                                    onPress={() => navigation.navigate(`Policy_${mainTranslate.locale === "pl" ? "pl" : "en"}`)}>
+                                    {authTranslate.t("privacyPolicy")}
                                 </Text>
-                            </Pressable>
+                            </Text>
                         </View>
                         {touched.termsAccepted && errors.termsAccepted && (
-                        <Text style={{ color: '#d00' }}>{errors.termsAccepted}</Text>
+                        <Text style={{ color: palette.danger }}>{errors.termsAccepted}</Text>
                         )}
                                     
                         <ButtonC
@@ -140,17 +142,17 @@ const CongregationRegisterScreen: React.FC = () => {
                     </>
                 )}
             </Formik>
-        </KeyboardAwareScrollView>
+        </AuthLayout>
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
     container: {
-        backgroundColor: "#ece9e9",
+        backgroundColor: palette.background,
         padding: 15,
     },
     errMessage: {
-        color: 'red',
+        color: palette.danger,
         fontSize: 20,
         textAlign: 'center',
         marginBottom: 15
@@ -161,16 +163,17 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 15
     },
+    consent: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
+    consentCopy: { flex: 1, minWidth: 0, color: palette.text, fontFamily: "InterRegular", lineHeight: 21 },
     checkboxWrapper: {
         justifyContent: 'center',
         alignItems: 'center',
     },
     iosBorder: {
         borderWidth: 1,
-        borderColor: 'black', // or settingsContext.state.mainColor
+        borderColor: palette.text, // or palette.accent
         borderRadius: 2,
-        marginRight: 10
     },
-});
+}));
 
 export default CongregationRegisterScreen;

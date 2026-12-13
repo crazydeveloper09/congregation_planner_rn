@@ -1,11 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { Context as MinistryGroupContext } from "../../../contexts/MinistryGroupContext";
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { TouchableOpacity } from "react-native";
 import { FontAwesome } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";

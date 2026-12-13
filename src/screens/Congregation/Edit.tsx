@@ -1,3 +1,5 @@
+import { themedStyles } from "../../helpers/appearance";
+import { useFormStyles } from "../defaultStyles";
 import React, { useContext, useEffect, useState } from "react";
 import { Alert, StyleSheet } from "react-native";
 import { Context as AuthContext } from "../../contexts/AuthContext";
@@ -7,16 +9,16 @@ import MyInput from "../../commonComponents/MyInput";
 import useLocaLization from "../../hooks/useLocalization";
 import { authTranslations } from "./translations";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { useResponsive } from "../../hooks/useResponsive";
 
 const CongregationEditScreen: React.FC = () => {
+    const formStyles = useFormStyles();
+    const styles = useStyles();
     const { editCongregation, state, loadCongregationInfo } = useContext(AuthContext);
     const [username, setUsername] = useState('')
     const [ministryOverseerEmail, setMinistryOverseerEmail] = useState('')
     const [territoryServantEmail, setTerritoryServantEmail] = useState('')
     const [mainCity, setMainCity] = useState('');
     const authTranslate = useLocaLization(authTranslations)
-    const { isDesktop } = useResponsive();
 
     useEffect(() => {
         loadCongregationInfo();
@@ -34,7 +36,7 @@ const CongregationEditScreen: React.FC = () => {
         Alert.alert("Server error", state.errMessage)
     }
     return (
-        <KeyboardAwareScrollView style={styles.container} contentContainerStyle={[{ flex: 1, justifyContent: 'center' }, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
+        <KeyboardAwareScrollView style={[styles.container, formStyles.surface]} contentContainerStyle={formStyles.content}>
             <MyInput 
                 label={authTranslate.t("usernameLabel")}
                 placeholder={authTranslate.t("usernamePlaceholder")}
@@ -60,13 +62,13 @@ const CongregationEditScreen: React.FC = () => {
     )
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
     container: {
-        backgroundColor: '#ece9e9',
+        backgroundColor: palette.background,
         padding: 15,
         flex: 1,
         justifyContent: 'center'
     },
-})
+}));
 
 export default CongregationEditScreen;

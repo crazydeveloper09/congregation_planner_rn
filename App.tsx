@@ -10,16 +10,13 @@ import { Provider as PreachersProvider } from './src/contexts/PreachersContext';
 import { Provider as MinistryGroupProvider } from './src/contexts/MinistryGroupContext';
 import { Provider as SettingsProvider } from './src/contexts/SettingsContext';
 import { Provider as TerritoriesProvider } from './src/contexts/TerritoriesContext';
-import { Alert, StatusBar } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { navigationRef } from './src/RootNavigation';
 import SwitchNavigator from './src/navigators/Switch';
 import FlashMessage from 'react-native-flash-message';
-import * as Calendar from 'expo-calendar';
-import { useContext, useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppContent } from './AppContent';
-StatusBar.setBarStyle('light-content')
 
 function App() {
   
@@ -35,26 +32,13 @@ function App() {
     'PoppinsRegular': require('./assets/fonts/Poppins/Poppins-Regular.ttf'),
     'SatisfyRegular': require('./assets/fonts/Satisfy/Satisfy-Regular.ttf')
   });
-  const [permissionStatus, setPermissionStatus] = useState<string>('')
-  const loadCalendarPermission = async () => {
-    const {status} = await Calendar.requestCalendarPermissionsAsync();
-    const { status: remindersStatus } = await Calendar.requestRemindersPermissionsAsync();
-
-    if (status === 'granted' && remindersStatus === 'granted') {
-      setPermissionStatus(status)
-    } 
-  }
-
-  useEffect(() => {
-    loadCalendarPermission()
-  }, [])
-
-  if(!fontsLoaded && permissionStatus === 'granted') {
+  if (!fontsLoaded) {
     return null;
   }
   
   return (
     <SafeAreaProvider>
+      <StatusBar style="light" />
       <AudioVideoProvider>
       <AuthProvider>
         <CartsScheduleProvider>

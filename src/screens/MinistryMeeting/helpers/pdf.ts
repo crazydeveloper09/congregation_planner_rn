@@ -1,3 +1,5 @@
+import { ministryPlaceKey, ministryPlaceLabel } from "../../../i18n/scheduleLabels";
+import { appLanguage } from "../../../i18n/languages";
 import { IMinistryMeeting } from "../../../contexts/interfaces";
 import useLocaLization from "../../../hooks/useLocalization";
 import { ministryMeetingsTranslations } from "../translations";
@@ -33,19 +35,19 @@ export function buildMinistryMeetingsPDF(meetings: IMinistryMeeting[], month: st
     .map(
       (meeting) => `
         <tr class="text-center">
-          <td>${meeting.defaultPlace !== "Grupy" ? new Date(meeting.date).toLocaleString('pl-PL', {
+          <td>${ministryPlaceKey(meeting.defaultPlace) !== "groupsLabel" ? new Date(meeting.date).toLocaleString(appLanguage(), {
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',
             hour: '2-digit',
             minute: '2-digit',
             hour12: false,
-          }) :  new Date(meeting.date).toLocaleDateString("pl-PL", {
+          }) :  new Date(meeting.date).toLocaleDateString(appLanguage(), {
                       day: "2-digit",
                       year: "numeric",
                       month: "2-digit",
                     })}</td>
-          <td>${meeting.place || meeting.defaultPlace}</td>
+          <td>${meeting.place || ministryPlaceLabel(meeting.defaultPlace)}</td>
           <td>${meeting.topic || ministryMeetingTranslate.t("leadChooseTopicText")}</td>
           <td>${meeting.lead?.name || ""}</td>
         </tr>`

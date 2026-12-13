@@ -2,11 +2,11 @@ export default {
   "expo": {
     "name": "Congregation Planner",
     "slug": "congregation_planner",
-    "version": "4.2.1",
+    "version": "5.0.0",
     "owner": "miszki",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/mysplash.png",
@@ -41,18 +41,19 @@ export default {
         "com.google.android.gms.permission.AD_ID"
       ],
       "package": "com.crazydev09.congregation_planner",
-      "versionCode": 48,
+      "versionCode": 49,
       "googleServicesFile": process.env.GOOGLE_SERVICES_JSON
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "locales": require("./locales/permissions.json"),
     "plugins": [
       "expo-font",
       [
         "expo-calendar",
       ],
-      "expo-localization",
+      ["expo-localization", { "supportedLocales": ["en", "pl", "fr", "it", "de", "es", "sq", "ka", "ro", "pt"] }],
       [
         "expo-notifications",
         {

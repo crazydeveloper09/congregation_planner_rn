@@ -1,4 +1,7 @@
+import { localizedText } from "../i18n/text";
+import ScheduleSettings from "../screens/Congregation/Schedule";
 import React, { useContext, useEffect } from "react";
+import { HeaderBackButton } from "@react-navigation/elements";
 import { createStackNavigator } from "@react-navigation/stack";
 import { StatusBar, StyleSheet } from "react-native";
 import SettingsScreen from "../screens/Settings/Index";
@@ -31,8 +34,13 @@ const SettingsNavigator = () => {
             <Stack.Screen 
                 name="Settings" 
                 component={SettingsScreen} 
-                options={{ headerTitle: mainTranslate.t("settingsLabel") }}
+                options={({ navigation }) => ({
+                    headerTitle: mainTranslate.t("settingsLabel"),
+                    headerLeft: props => <HeaderBackButton {...props} tintColor="white" onPress={() => navigation.getParent()?.goBack()} />,
+                })}
             />  
+            <Stack.Screen name="ScheduleSettings" component={ScheduleSettings}
+              options={{ title: localizedText("Stały plan tygodnia", "Weekly schedule") }} />
             <Stack.Screen 
                 name="Policy_pl" 
                 component={PoliciesScreen} 

@@ -1,24 +1,21 @@
+import { preacherOption } from "../../helpers/preacherOption";
+import { inScheduleMonth, scheduleMonthLabel } from "../../i18n/scheduleLabels";
+import ScheduleForm, { ScheduleFormSection, ScheduleFormSwitch } from "../../commonComponents/ScheduleForm";
 import React, { useContext, useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
-import DropDownPicker from "react-native-dropdown-picker";
+import OutlinedFormSelect from "../../commonComponents/OutlinedFormSelect";
 import { Context as PreachersContext } from "../../contexts/PreachersContext";
 import { Context as MinistryMeetingContext } from "../../contexts/MinistryMeetingContext";
 import ButtonC from "../../commonComponents/Button";
 import Loading from "../../commonComponents/Loading";
-import { Switch } from "@rneui/base";
-import MyInput from "../../commonComponents/MyInput";
+import OutlinedFormInput from "../../commonComponents/OutlinedFormInput";
 import ChooseDate from "../../commonComponents/ChooseDate";
-import Label from "../../commonComponents/Label";
-import { months } from "../../../defaultData";
-import { defaultDropdownStyles, defaultSwitchStyles } from "../defaultStyles";
+import { defaultDropdownStyles } from "../defaultStyles";
 import useLocaLization from "../../hooks/useLocalization";
 import { ministryMeetingsTranslations } from "./translations";
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
-import { useResponsive } from "../../hooks/useResponsive";
 
 const MinistryMeetingNewScreen: React.FC = () => {
-     const { isDesktop } = useResponsive()
     const [date, setDate] = useState<Date>(new Date())
     const [dateOpen, setDateOpen] = useState<boolean>(false)
     const ministryMeetingTranslate = useLocaLization(ministryMeetingsTranslations)
@@ -41,22 +38,21 @@ const MinistryMeetingNewScreen: React.FC = () => {
     const { state, addMinistryMeeting } = useContext(MinistryMeetingContext)
     const preachersContext = useContext(PreachersContext)
     const settingsContext = useContext(SettingsContext);
-    const dropdownStyles = defaultDropdownStyles(settingsContext.state.fontIncrement);
-    
+    const dropdownStyles = defaultDropdownStyles(settingsContext.state.fontIncrement, settingsContext.state.mainColor);
 
     const loadPreachers = async (date: Date) => {
         const allPreachers = preachersContext.state.allPreachers;
-    
+
             const meetingDate = new Date(date)
-            const currentMonth = `${months[meetingDate.getMonth()]} ${meetingDate.getFullYear()}`;
-            const currentMonthMeetings = state.ministryMeetings?.filter((meeting) => meeting.month === currentMonth);
+            const currentMonth = scheduleMonthLabel(meetingDate);
+            const currentMonthMeetings = state.ministryMeetings?.filter((meeting) => inScheduleMonth(meeting.date, meetingDate));
             const selectItems = allPreachers!.filter((preacher) => preacher.roles.includes("can_lead_minimeetings")).map((preacher) => {
                 let alreadyAssigned = currentMonthMeetings?.filter((meeting) => meeting.lead?.name === preacher.name).length
 
-                return { label: ministryMeetingTranslate.t("leadCounter", { name: preacher.name, currentMonth, alreadyAssigned }), value: preacher._id } as never
+                return preacherOption(preacher, ministryMeetingTranslate.t("leadCounter", { name: "", currentMonth, alreadyAssigned })) as never
             })
             setLeadItems(selectItems)
-       
+
     }
 
     useEffect(() => {
@@ -67,78 +63,74 @@ const MinistryMeetingNewScreen: React.FC = () => {
         return <Loading />
     }
     return (
-        <KeyboardAwareScrollView style={styles.container} contentContainerStyle={isDesktop && { width: '50%', marginHorizontal: 'auto'}}>
-            <ChooseDate 
-                label={ministryMeetingTranslate.t("dateLabel")}
-                date={date}
-                dateOpen={dateOpen}
-                setDate={setDate}
-                setDateOpen={setDateOpen}
-                mode="datetime"
-            />
-            <Label text={ministryMeetingTranslate.t("defaultPlaceLabel")} />
-                <DropDownPicker 
-                    value={defaultPlaceValue}
-                    setValue={setDefaultPlaceValue}
-                    open={defaultPlaceOpen}
-                    setOpen={setDefaultPlaceOpen}
-                    items={defaultPlaceItems}
+        <ScheduleForm>
+            <ScheduleFormSection title={ministryMeetingTranslate.t("formDetails")} icon="calendar-clock">
+                <ChooseDate
+                    label={ministryMeetingTranslate.t("dateLabel")}
+                    date={date}
+                    dateOpen={dateOpen}
+                    setDate={setDate}
+                    setDateOpen={setDateOpen}
+                    mode="datetime"
+                />
+                    <OutlinedFormSelect
+                        value={defaultPlaceValue}
+                        setValue={setDefaultPlaceValue}
+                        open={defaultPlaceOpen}
+                        setOpen={setDefaultPlaceOpen}
+                        items={defaultPlaceItems}
+                        modalTitleStyle={dropdownStyles.text}
+                        style={dropdownStyles.container}
+                        labelStyle={dropdownStyles.text}
+                        placeholderStyle={dropdownStyles.placeholder}
+                        listMode="MODAL"
+                        modalTitle={ministryMeetingTranslate.t("defaultPlaceLabel")}
+                        placeholder={ministryMeetingTranslate.t("defaultPlacePlaceholder")}
+                    />
+                {defaultPlaceValue === '' && <OutlinedFormInput
+                    icon="map-marker-outline"
+                    value={place}
+                    onChangeText={setPlace}
+                    label={ministryMeetingTranslate.t("placeLabel")}
+                    placeholder={ministryMeetingTranslate.t("placePlaceholder")}
+                />}
+                <OutlinedFormSelect
+                    value={leadValue}
+                    setValue={setLeadValue}
+                    open={leadOpen}
+                    setOpen={setLeadOpen}
+                    items={leadItems}
                     modalTitleStyle={dropdownStyles.text}
-                    labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                    placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
+                    style={dropdownStyles.container}
+                    labelStyle={dropdownStyles.text}
+                    placeholderStyle={dropdownStyles.placeholder}
                     listMode="MODAL"
-                    modalTitle={ministryMeetingTranslate.t("defaultPlaceLabel")}
-                    placeholder={ministryMeetingTranslate.t("defaultPlacePlaceholder")}
+                    modalTitle={ministryMeetingTranslate.t("leadLabel")}
+                    placeholder={ministryMeetingTranslate.t("leadPlaceholder")}
                 />
-            {defaultPlaceValue === '' && <MyInput 
-                value={place}
-                onChangeText={setPlace}
-                label={ministryMeetingTranslate.t("placeLabel")}
-                placeholder={ministryMeetingTranslate.t("placePlaceholder")}
-            />}
-            <Label text={ministryMeetingTranslate.t("leadLabel")} />
-            <DropDownPicker 
-                value={leadValue}
-                setValue={setLeadValue}
-                open={leadOpen}
-                setOpen={setLeadOpen}
-                items={leadItems}
-                modalTitleStyle={dropdownStyles.text}
-                labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-                listMode="MODAL"
-                modalTitle={ministryMeetingTranslate.t("leadLabel")}
-                placeholder={ministryMeetingTranslate.t("leadPlaceholder")}
-            />
-            <Label text={ministryMeetingTranslate.t("isTopicSwitchText")} />
-            <Switch  
-                value={isTopic}
-                onValueChange={(value) => setIsTopic(value)}
-                style={defaultSwitchStyles(settingsContext.state.fontIncrement, isTopic, 'left').container}
-                color={settingsContext.state.mainColor}
-            />
-            {isTopic && <>
-                <MyInput 
-                    value={topic}
-                    onChangeText={setTopic}
-                    label={ministryMeetingTranslate.t("topicLabel")}
-                    placeholder={ministryMeetingTranslate.t("topicPlaceholder")}
+                <ScheduleFormSwitch
+                  label={ministryMeetingTranslate.t("isTopicSwitchText")}
+                    value={isTopic}
+                    onValueChange={(value) => setIsTopic(value)}
                 />
+                {isTopic && <>
+                    <OutlinedFormInput
+                        icon="text-box-outline"
+                        value={topic}
+                        onChangeText={setTopic}
+                        label={ministryMeetingTranslate.t("topicLabel")}
+                        placeholder={ministryMeetingTranslate.t("topicPlaceholder")}
+                    />
 
-            </>}
-            <ButtonC 
+                </>}
+            </ScheduleFormSection>
+            <ButtonC
                 title={ministryMeetingTranslate.t("addText")}
                 isLoading={state.isLoading}
                 onPress={() => addMinistryMeeting(place, leadValue, date, time, defaultPlaceValue, topic)}
             />
-        </KeyboardAwareScrollView>
+        </ScheduleForm>
     )
 }
-
-const styles = StyleSheet.create({
-    container: {
-        padding: 15
-    }
-})
 
 export default MinistryMeetingNewScreen;

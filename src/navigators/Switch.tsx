@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+import RegistrationSetup from "../screens/Congregation/RegistrationSetup";
 import React, { useContext, useEffect } from "react";
 import { Context as AuthContext } from "../contexts/AuthContext";
 import { Context as PreachersContext } from "../contexts/PreachersContext";
@@ -28,10 +30,12 @@ const SwitchNavigator = () => {
     } 
 
     useEffect(() => {
-        checkIdentity()
+        if (Platform.OS === "web") void tryLocalSignIn();
+        else checkIdentity()
     }, [])
 
-    return state.token ? <MainNavigator /> : <AuthNavigator />
+    if (!state.token) return <AuthNavigator />;
+    return state.registrationStep ? <RegistrationSetup step={state.registrationStep} /> : <MainNavigator />;
 }
 
 export default SwitchNavigator;

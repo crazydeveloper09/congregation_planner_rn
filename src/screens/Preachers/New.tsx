@@ -1,28 +1,27 @@
+import { IPreacher } from "../../contexts/interfaces";
 import React, { useContext, useState } from 'react';
-import { View, StyleSheet, Alert, Platform } from 'react-native';
+import { Platform } from "react-native";
+import { HelperText } from "react-native-paper";
 import ButtonC from '../../commonComponents/Button';
 import { Context as PreachersContext } from '../../contexts/PreachersContext';
-import DropDownPicker from 'react-native-dropdown-picker';
-import MyInput from '../../commonComponents/MyInput';
-import Label from '../../commonComponents/Label';
+import OutlinedFormSelect from "../../commonComponents/OutlinedFormSelect";
+import OutlinedFormInput from "../../commonComponents/OutlinedFormInput";
+import ScheduleForm, { ScheduleFormSection } from "../../commonComponents/ScheduleForm";
 import { defaultDropdownStyles } from '../defaultStyles';
 import useLocaLization from '../../hooks/useLocalization';
 import { preachersTranslations } from './translations';
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
-import { meetingAssignmentTranslations } from '../Meetings/Assignments/translations';
-import { useResponsive } from '../../hooks/useResponsive';
 
-const PreachersNewScreen: React.FC = () => {
-     const { isDesktop } = useResponsive()
+export function PreacherEntryForm({ onAdded }: { onAdded?: (preacher: IPreacher) => void }) {
     const [name, setName] = useState('');
     const {addPreacher, state} = useContext(PreachersContext)
     const preacherTranslate = useLocaLization(preachersTranslations);
-    const meetingAssigmentTranslate = useLocaLization(meetingAssignmentTranslations);
     const [rolesValue, setRolesValue] = useState<string[]>(['can_see_meetings', 'can_see_minimeetings'])
     const [rolesOpen, setRolesOpen] = useState<boolean>(false);
     const [rolesItems, setRolesItems] = useState([
         {label: preacherTranslate.t("ui"), value: "ui"},
         {label: preacherTranslate.t("can_see_meetings"), value: 'can_see_meetings', parent: "ui"},
+        {label: preacherTranslate.t("can_edit_weekly_plans"), value: "can_edit_weekly_plans", parent: "ui"},
         {label: preacherTranslate.t("can_edit_meetings"), value: 'can_edit_meetings', parent: "ui"},
         {label: preacherTranslate.t("can_see_minimeetings"), value: 'can_see_minimeetings', parent: "ui"},
         {label: preacherTranslate.t("can_edit_minimeetings"), value: 'can_edit_minimeetings', parent: "ui"},
@@ -61,78 +60,79 @@ const PreachersNewScreen: React.FC = () => {
         {label: preacherTranslate.t("admin"), value: 'admin'},
     ]);
     const settingsContext = useContext(SettingsContext);
-    const dropdownStyles = defaultDropdownStyles(settingsContext.state.fontIncrement)
+    const dropdownStyles = defaultDropdownStyles(settingsContext.state.fontIncrement, settingsContext.state.mainColor)
 
     
-    if(state.errMessage){
-        Alert.alert("Server error", state.errMessage)
+    async function submit() {
+        if (!name.trim() || state.isLoading) return;
+        const created = await addPreacher(name.trim(), rolesValue, privilegesValue, Boolean(onAdded));
+        if (onAdded && created) {
+            setName("");
+            setRolesValue(["can_see_meetings", "can_see_minimeetings"]);
+            setPrivilegesValue([]);
+            onAdded(created);
+        }
     }
 
     return (
-        <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
-            <MyInput 
-                label={preacherTranslate.t("nameLabel")}
-                placeholder={preacherTranslate.t("namePlaceholder")}
-                value={name}
-                onChangeText={setName}
-            />
-            <Label text={preacherTranslate.t("rolesLabel")} />
-            <DropDownPicker 
-                multiple={true}
-                value={rolesValue}
-                setValue={setRolesValue}
-                open={rolesOpen}
-                setOpen={setRolesOpen}
-                items={rolesItems}
-                modalTitleStyle={dropdownStyles.text}
-                labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-                listMode="MODAL"
-                modalTitle={preacherTranslate.t("rolesLabel")}
-                modalContentContainerStyle={{
-                    maxHeight: '100%',
-                }}
-                scrollViewProps={{
-                    nestedScrollEnabled: true,
-                }}
-                containerStyle={{
-                    marginVertical: 8
-                }}
-                listParentLabelStyle={{
-                    fontWeight: "bold"
-                }}
-                placeholder={preacherTranslate.t("rolesPlaceholder")}
-                searchable={Platform.OS === 'web'}
-            />
-            <Label text={preacherTranslate.t("privilegesLabel")} />
-            <DropDownPicker 
-                multiple={true}
-                value={privilegesValue}
-                setValue={setPrivilegesValue}
-                open={privilegesOpen}
-                setOpen={setPrivilegesOpen}
-                items={privilegesItems}
-                modalTitleStyle={dropdownStyles.text}
-                labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-                listMode="MODAL"
-                modalTitle={preacherTranslate.t("privilegesLabel")}
-                containerStyle={{
-                    marginVertical: 8
-                }}
-                placeholder={preacherTranslate.t("privilegesPlaceholder")}
-            />
-            <ButtonC title={preacherTranslate.t("addButtonText")} isLoading={state.isLoading} onPress={() => addPreacher(name, rolesValue, privilegesValue)} />
-        </View>
+        <>
+            <ScheduleFormSection title={preacherTranslate.t("sectionText")} icon="account-group-outline">
+                {!!state.errMessage && <HelperText type="error" visible accessibilityRole="alert">{state.errMessage}</HelperText>}
+                <OutlinedFormInput
+                    icon="account-outline"
+                    autoCapitalize="words"
+                    label={preacherTranslate.t("nameLabel")}
+                    placeholder={preacherTranslate.t("namePlaceholder")}
+                    value={name}
+                    onChangeText={setName}
+                />
+                <OutlinedFormSelect
+                    multiple={true}
+                    value={rolesValue}
+                    setValue={setRolesValue}
+                    open={rolesOpen}
+                    setOpen={setRolesOpen}
+                    items={rolesItems}
+                    modalTitleStyle={dropdownStyles.text}
+                    style={dropdownStyles.container}
+                    labelStyle={dropdownStyles.text}
+                    placeholderStyle={dropdownStyles.placeholder}
+                    listMode="MODAL"
+                    modalTitle={preacherTranslate.t("rolesLabel")}
+                    modalContentContainerStyle={{
+                        maxHeight: '100%',
+                    }}
+                    scrollViewProps={{
+                        nestedScrollEnabled: true,
+                    }}
+                    listParentLabelStyle={{
+                        fontWeight: "bold"
+                    }}
+                    placeholder={preacherTranslate.t("rolesPlaceholder")}
+                    searchable={Platform.OS === 'web'}
+                />
+                <OutlinedFormSelect
+                    multiple={true}
+                    value={privilegesValue}
+                    setValue={setPrivilegesValue}
+                    open={privilegesOpen}
+                    setOpen={setPrivilegesOpen}
+                    items={privilegesItems}
+                    modalTitleStyle={dropdownStyles.text}
+                    style={dropdownStyles.container}
+                    labelStyle={dropdownStyles.text}
+                    placeholderStyle={dropdownStyles.placeholder}
+                    listMode="MODAL"
+                    modalTitle={preacherTranslate.t("privilegesLabel")}
+                    placeholder={preacherTranslate.t("privilegesPlaceholder")}
+                />
+            </ScheduleFormSection>
+            <ButtonC title={preacherTranslate.t("addButtonText")} isLoading={state.isLoading} onPress={submit} />
+        </>
     )
 }
 
-const styles = StyleSheet.create({
-    container: {
-        padding: 15,
-        flex: 1,
-        justifyContent: 'center'
-    },
-})
 
-export default PreachersNewScreen;
+export default function PreachersNewScreen() {
+    return <ScheduleForm><PreacherEntryForm /></ScheduleForm>;
+}

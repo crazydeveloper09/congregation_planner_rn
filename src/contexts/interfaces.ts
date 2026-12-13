@@ -98,6 +98,7 @@ export interface IMeeting {
     date: string;
     type: string;
     month: string;
+    jwProgramPending?: { kind: "week" | "weekend"; locale: string };
     lead: IPreacher;
     beginSong: number,
     beginPrayer: IPreacher, 

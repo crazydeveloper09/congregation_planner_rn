@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Context as PreachersContext } from "../../contexts/PreachersContext";
 import { Context as MinistryGroupContext } from "../../contexts/MinistryGroupContext";
-import DropDownPicker from "react-native-dropdown-picker";
+import DropDownPicker from "../../commonComponents/ThemedDropdown";
 import Loading from "../../commonComponents/Loading";
 import ButtonC from "../../commonComponents/Button";
 import territories from "../../api/territories";

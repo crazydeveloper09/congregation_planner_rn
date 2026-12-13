@@ -139,7 +139,7 @@ const generateLink = (dispatch: Function) => {
 }
 
 const addPreacher = (dispatch: Function) => {
-    return async (name: string, roles: string[], privileges: string[]) => {
+    return async (name: string, roles: string[], privileges: string[], stayOnScreen = false) => {
         try {
             dispatch({ type: 'turn_on_loading' })
             const token = await storage.getItem('token', "session");
@@ -148,12 +148,13 @@ const addPreacher = (dispatch: Function) => {
                     'Authorization': `bearer ${token}`
                 }
             });
-            navigate('PreachersList');
+            if (!stayOnScreen) navigate('PreachersList');
             dispatch({ type: 'turn_off_loading' })
             showMessage({
                 message: `${preacherTranslate.t("successfulAddedMessage")}: ${name} `,
                 type: 'success',
             })
+            return response.data as IPreacher;
         } catch(err) {
             dispatch({ type: 'add_error', payload: (err as AxiosError).message })
         }

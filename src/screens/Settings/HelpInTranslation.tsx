@@ -1,23 +1,21 @@
 import React, { useContext, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { HelperText } from "react-native-paper";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
-import MyInput from "../../commonComponents/MyInput";
+import OutlinedFormInput from "../../commonComponents/OutlinedFormInput";
+import ScheduleForm, { ScheduleFormSection } from "../../commonComponents/ScheduleForm";
 import ButtonC from "../../commonComponents/Button";
 import useLocaLization from "../../hooks/useLocalization";
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
 import { authTranslations } from "../Congregation/translations";
 import { settingsTranslations } from "./translations";
 import { defaultDropdownStyles } from "../defaultStyles";
-import DropDownPicker from "react-native-dropdown-picker";
-import Label from "../../commonComponents/Label";
+import OutlinedFormSelect from "../../commonComponents/OutlinedFormSelect";
 import { mainTranslations } from "../../../localization";
-import { useResponsive } from "../../hooks/useResponsive";
 import InfoText from "../../commonComponents/InfoText";
 
 const HelpInTranslationScreen: React.FC = () => {
-     const { isDesktop } = useResponsive()
     const [primaryLanguageOpen, setPrimaryLanguageOpen] = useState(false);
     const [primaryLanguageItems] = useState([
         { label: 'Polski', value: 'Polski' },
@@ -28,19 +26,19 @@ const HelpInTranslationScreen: React.FC = () => {
     const settingsTranslate = useLocaLization(settingsTranslations);
     const mainTranslate = useLocaLization(mainTranslations);
     const { state, helpInTranslation } = useContext(SettingsContext);
-    const dropdownStyles = defaultDropdownStyles(state.fontIncrement);
+    const dropdownStyles = defaultDropdownStyles(state.fontIncrement, state.mainColor);
 
-     const validationSchema = Yup.object().shape({
-        name: Yup.string().required(mainTranslate.t("emptyField")),
+    const validationSchema = Yup.object().shape({
+        name: Yup.string().trim().max(120).required(mainTranslate.t("emptyField")),
         primaryLanguage: Yup.string().required(mainTranslate.t("emptyField")),
-        toLang: Yup.string().required(mainTranslate.t("emptyField")),
-        email: Yup.string()
+        toLang: Yup.string().trim().max(120).required(mainTranslate.t("emptyField")),
+        email: Yup.string().trim().max(254)
             .email(mainTranslate.t("invalidEmail"))
             .required(mainTranslate.t("emptyField")),
     });
 
     return (
-        <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
+        <ScheduleForm>
             <Formik
                 initialValues={{
                     name: '',
@@ -68,78 +66,75 @@ const HelpInTranslationScreen: React.FC = () => {
                     setFieldValue,
                 }) => (
                     <>
-                        <MyInput
-                            label={authTranslate.t("nameLabel")}
-                            placeholder={authTranslate.t("namePlaceholder")}
-                            value={values.name}
-                            onChangeText={handleChange("name")}
-                            onBlur={handleBlur("name")}
-                            error={touched.name && errors.name ? errors.name : undefined}
-                        />
+                        <ScheduleFormSection title={settingsTranslate.t("contributionLabel")} icon="translate">
+                            <OutlinedFormInput
+                                icon="account-outline"
+                                label={authTranslate.t("nameLabel")}
+                                placeholder={authTranslate.t("namePlaceholder")}
+                                value={values.name}
+                                maxLength={120}
+                                onChangeText={handleChange("name")}
+                                onBlur={handleBlur("name")}
+                                error={touched.name && errors.name ? errors.name : undefined}
+                            />
 
-                        <Label text={settingsTranslate.t("primaryLanguageLabel")} />
-                        <DropDownPicker
-                            value={values.primaryLanguage}
-                            setValue={(callback) =>
-                                setFieldValue("primaryLanguage", callback(values.primaryLanguage))
-                            }
-                            open={primaryLanguageOpen}
-                            setOpen={setPrimaryLanguageOpen}
-                            items={primaryLanguageItems}
-                            listMode="MODAL"
-                            placeholder={settingsTranslate.t("primaryLanguagePlaceholder")}
-                            modalTitle={settingsTranslate.t("primaryLanguageLabel")}
-                            modalTitleStyle={dropdownStyles.text}
-                            labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                            placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-                            style={touched.primaryLanguage && errors.primaryLanguage && { borderColor: '#d00', borderWidth: 1 }}
-                        />
-                        {touched.primaryLanguage && errors.primaryLanguage ? (
-                            <Text style={styles.errorStyle}>{errors.primaryLanguage}</Text>
-                        ) : null}
+                            <OutlinedFormSelect
+                                value={values.primaryLanguage}
+                                setValue={update => {
+                                    const language = typeof update === "function" ? update(values.primaryLanguage) : update;
+                                    void setFieldValue("primaryLanguage", language ?? "");
+                                }}
+                                open={primaryLanguageOpen}
+                                setOpen={setPrimaryLanguageOpen}
+                                items={primaryLanguageItems}
+                                listMode="MODAL"
+                                placeholder={settingsTranslate.t("primaryLanguagePlaceholder")}
+                                modalTitle={settingsTranslate.t("primaryLanguageLabel")}
+                                modalTitleStyle={dropdownStyles.text}
+                                labelStyle={dropdownStyles.text}
+                                placeholderStyle={dropdownStyles.placeholder}
+                                style={dropdownStyles.container}
+                            />
+                            {touched.primaryLanguage && errors.primaryLanguage ? (
+                                <HelperText type="error" visible accessibilityRole="alert">{errors.primaryLanguage}</HelperText>
+                            ) : null}
 
-                        <MyInput
-                            label={settingsTranslate.t("toLangLabel")}
-                            placeholder={settingsTranslate.t("toLangPlaceholder")}
-                            value={values.toLang}
-                            onChangeText={handleChange("toLang")}
-                            onBlur={handleBlur("toLang")}
-                            error={touched.toLang && errors.toLang ? errors.toLang : undefined}
-                        />
+                            <OutlinedFormInput
+                                icon="translate"
+                                label={settingsTranslate.t("toLangLabel")}
+                                placeholder={settingsTranslate.t("toLangPlaceholder")}
+                                value={values.toLang}
+                                maxLength={120}
+                                onChangeText={handleChange("toLang")}
+                                onBlur={handleBlur("toLang")}
+                                error={touched.toLang && errors.toLang ? errors.toLang : undefined}
+                            />
 
-                        <MyInput
-                            label={authTranslate.t("emailLabel")}
-                            placeholder={authTranslate.t("emailPlaceholder")}
-                            value={values.email}
-                            onChangeText={handleChange("email")}
-                            onBlur={handleBlur("email")}
-                            error={touched.email && errors.email ? errors.email : undefined}
-                        />
-
+                            <OutlinedFormInput
+                                icon="email-outline"
+                                label={authTranslate.t("emailLabel")}
+                                placeholder={authTranslate.t("emailPlaceholder")}
+                                value={values.email}
+                                maxLength={254}
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                autoComplete="email"
+                                onChangeText={handleChange("email")}
+                                onBlur={handleBlur("email")}
+                                error={touched.email && errors.email ? errors.email : undefined}
+                            />
+                        </ScheduleFormSection>
                         <ButtonC
                             title={settingsTranslate.t("translateLabel")}
                             isLoading={state.isLoading}
                             onPress={handleSubmit as any}
                         />
-                        <InfoText text={mainTranslate.t("dataInfo")} />
+                        <InfoText text={settingsTranslate.t("contributionDataInfo")} />
                     </>
                 )}
             </Formik>
-        </View>
+        </ScheduleForm>
     );
 };
-
-const styles = StyleSheet.create({
-    container: {
-        padding: 15,
-    },
-    errorStyle: {
-        color: "#d00",
-        fontFamily: "PoppinsRegular",
-        fontSize: 13,
-        marginVertical: 6,
-        marginLeft: 4,
-    },
-});
 
 export default HelpInTranslationScreen;

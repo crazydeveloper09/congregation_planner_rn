@@ -1,5 +1,7 @@
+import { themedStyles } from "../../../helpers/appearance";
 import React, { useContext, useEffect } from "react";
-import { TouchableOpacity, View, Text, StyleSheet, Share, Alert } from "react-native";
+import { TouchableOpacity, View, StyleSheet, Share, Alert } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { IPreacher } from "../../../contexts/interfaces";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -18,6 +20,7 @@ interface PreacherProps {
 }
 
 const Preacher: React.FC<PreacherProps> = ({ preacher, displayAdditionalInfo = true, isOnlyInfoCard = false }) => {
+    const styles = useStyles();
     const navigation = useNavigation();
     const preacherTranslate = useLocaLization(preachersTranslations);
     const settingsContext = useContext(SettingsContext);
@@ -94,9 +97,9 @@ const Preacher: React.FC<PreacherProps> = ({ preacher, displayAdditionalInfo = t
     )
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
     container: {
-        backgroundColor: '#fff',
+        backgroundColor: palette.surface,
         padding: 15,
         marginTop: 15,
         borderWidth: 1,
@@ -117,6 +120,6 @@ const styles = StyleSheet.create({
         fontFamily: 'MontserratSemiBold',
         fontSize: 19
     },
-})
+}));
 
 export default Preacher;

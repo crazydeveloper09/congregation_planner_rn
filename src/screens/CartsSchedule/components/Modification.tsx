@@ -1,69 +1,32 @@
-import { useIsFocused, useNavigation } from "@react-navigation/native";
-import React, { useContext } from "react";
-import { FAB, Portal } from "react-native-paper";
+import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { ICartDay } from "../../../contexts/interfaces";
-import { Context as SettingsContext } from "../../../contexts/SettingsContext";
-import { buildTheme } from "../../../helpers/colors";
 import useLocaLization from "../../../hooks/useLocalization";
+import MonthActions from "../../Planner/MonthActions";
 import { cartScheduleTranslations } from "../translations";
 
-interface ModificationProps {
+type CartActionsRoutes = {
+  "Carts Day New": { date: string };
+  "Carts Day Edit": { cartDay: ICartDay };
+  "Carts Day Delete Confirm": { cartDay: ICartDay };
+};
+
+export default function Modification({ cartDay, date, dayItems, canDelete }: {
   cartDay?: ICartDay;
   date: string;
   dayItems: number;
+  canDelete: boolean;
+}) {
+  const navigation = useNavigation<NavigationProp<CartActionsRoutes>>();
+  const t = useLocaLization(cartScheduleTranslations);
+
+  return <MonthActions kind="carts" canDelete={canDelete} actions={[
+    { icon: "plus", label: t.t(dayItems ? "otherPlace" : "addText"),
+      onPress: () => navigation.navigate("Carts Day New", { date }) },
+    ...(cartDay ? [
+      { icon: "pencil", label: t.t("editText"),
+        onPress: () => navigation.navigate("Carts Day Edit", { cartDay }) },
+      { icon: "trash-can", label: t.t("deleteText"),
+        onPress: () => navigation.navigate("Carts Day Delete Confirm", { cartDay }) },
+    ] : []),
+  ]} />;
 }
-
-const Modification: React.FC<ModificationProps> = ({ cartDay, date, dayItems }) => {
-  const [state, setState] = React.useState({ open: false });
-  const navigation = useNavigation();
-  const visible = useIsFocused();
-  const { open } = state;
-  const settings = useContext(SettingsContext);
-  const theme = buildTheme(settings.state.mainColor)
-  const cartScheduleTranslate = useLocaLization(cartScheduleTranslations)
-
-  const onStateChange = ({ open }: { open: boolean }) => setState({ open });
-
-  return (
-    <Portal>
-      <FAB.Group
-        open={open}
-        visible={visible}
-        style={{ bottom: 80 }}
-        icon={open ? "close": "pencil-outline"}
-        fabStyle={{ backgroundColor: theme.colors.secondaryContainer }}
-        actions={[
-          {
-            icon: "plus",
-            label: dayItems >= 1 ? cartScheduleTranslate.t("otherPlace") : cartScheduleTranslate.t("addText"),
-            style: { backgroundColor: theme.colors.elevation.level2 },
-            onPress: () => navigation.navigate("Carts Day New", { date }),
-          },
-          ...(cartDay
-            ? [
-                {
-                  icon: "pencil",
-                  label: cartScheduleTranslate.t("editText"),
-                  style: { backgroundColor: theme.colors.elevation.level2 },
-                  onPress: () =>
-                    navigation.navigate("Carts Day Edit", { cartDay }),
-                },
-                {
-                  icon: "trash-can",
-                  label: cartScheduleTranslate.t("deleteText"),
-                  style: { backgroundColor: theme.colors.elevation.level2 },
-                  onPress: () =>
-                    navigation.navigate("Carts Day Delete Confirm", {
-                      cartDay,
-                    }),
-                },
-              ]
-            : []),
-        ]}
-        onStateChange={onStateChange}
-      />
-    </Portal>
-  );
-};
-
-export default Modification;

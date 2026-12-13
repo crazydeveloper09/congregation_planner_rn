@@ -1,0 +1,88 @@
+<div id="cp-design" class="viz-carousel viz-dotted-background" aria-label="Dwa układy planu zebrań" data-previous-label="Poprzedni wariant" data-next-label="Następny wariant">
+  <section data-variant="Terminarz" aria-label="Terminarz">
+    <article class="planner">
+      <header><span class="sign" aria-hidden="true">▤</span> Planer zboru</header>
+      <main>
+        <div class="heading"><h1>Zebrania</h1><span>Grudzień 2026</span></div>
+        <div class="schedule">
+          <details open>
+            <summary><time datetime="2026-12-02">02 <small>ŚR</small></time><span><strong>Zebranie w tygodniu</strong><small>18:30 · Sala Królestwa</small></span></summary>
+            <dl><dt>Prowadzący</dt><dd>Piotr Nowak</dd><dt>Modlitwa początkowa</dt><dd>Adam Lis</dd><dt>Pieśń początkowa</dt><dd>32</dd></dl>
+          </details>
+          <details>
+            <summary><time datetime="2026-12-06">06 <small>ND</small></time><span><strong>Zebranie weekendowe</strong><small>10:00 · Sala Królestwa</small></span></summary>
+            <dl><dt>Prowadzący</dt><dd>Marek Wójcik</dd><dt>Pieśń początkowa</dt><dd>54</dd></dl>
+          </details>
+          <details>
+            <summary><time datetime="2026-12-09">09 <small>ŚR</small></time><span><strong>Zebranie w tygodniu</strong><small>18:30 · Sala Królestwa</small></span></summary>
+            <dl><dt>Prowadzący</dt><dd>Adam Lis</dd><dt>Pieśń początkowa</dt><dd>18</dd></dl>
+          </details>
+        </div>
+      </main>
+      <footer aria-label="Sekcje aplikacji"><span aria-current="page">Zebrania</span><span>Zbiórki</span><span>Wózki</span><span>Audio–wideo</span><span>Ustawienia</span></footer>
+    </article>
+  </section>
+  <section data-variant="Najbliższe zebranie" aria-label="Najbliższe zebranie" hidden>
+    <article class="planner">
+      <header><span class="sign" aria-hidden="true">▤</span> Planer zboru</header>
+      <main>
+        <div class="heading"><h1>Zebrania</h1><span>Grudzień 2026</span></div>
+        <div class="featured">
+          <div><small>Środa, 2 grudnia · 18:30</small><h2>Zebranie w tygodniu</h2><p>Sala Królestwa</p></div>
+          <dl><dt>Prowadzący</dt><dd>Piotr Nowak</dd><dt>Modlitwa początkowa</dt><dd>Adam Lis</dd><dt>Pieśń początkowa</dt><dd>32</dd></dl>
+        </div>
+        <details class="upcoming">
+          <summary><strong>Kolejne zebrania</strong></summary>
+          <ul><li>6 grudnia, 10:00 · Zebranie weekendowe</li><li>9 grudnia, 18:30 · Zebranie w tygodniu</li></ul>
+        </details>
+      </main>
+      <footer aria-label="Sekcje aplikacji"><span aria-current="page">Zebrania</span><span>Zbiórki</span><span>Wózki</span><span>Audio–wideo</span><span>Ustawienia</span></footer>
+    </article>
+  </section>
+</div>
+<style>
+  #cp-design { padding: 14px 8px 60px; }
+  #cp-design > section { min-height: 520px; }
+  #cp-design .planner {
+    color-scheme: light dark;
+    --paper: light-dark(#f7f4eb, #20251f);
+    --ink: light-dark(#232a22, #f3eee2);
+    --sub: light-dark(#525d52, #b9c5b6);
+    --rule: light-dark(#d5d9ce, #49574a);
+    --accent: light-dark(#255d48, #ace0bb);
+    --wash: light-dark(#e6ede0, #303f32);
+    max-width: 550px; margin: auto; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 14px; overflow: hidden;
+    font: 15px/1.45 system-ui, sans-serif;
+  }
+  #cp-design header { display: flex; gap: 10px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--rule); font-weight: 600; }
+  #cp-design .sign { color: var(--accent); font-size: 21px; }
+  #cp-design main { padding: 22px 20px; }
+  #cp-design .heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; column-gap: 12px; margin-bottom: 16px; }
+  #cp-design h1, #cp-design h2 { margin: 0; color: inherit; font-family: Georgia, serif; font-weight: 400; }
+  #cp-design h1 { font-size: clamp(31px, 7vw, 44px); line-height: 1.1; }
+  #cp-design h2 { font-size: 26px; line-height: 1.12; margin-block: 5px; }
+  #cp-design small, #cp-design .heading span, #cp-design dt { color: var(--sub); }
+  #cp-design .schedule { border-top: 2px solid var(--accent); }
+  #cp-design details { border-bottom: 1px solid var(--rule); }
+  #cp-design summary { display: grid; grid-template-columns: 42px 1fr 14px; gap: 12px; align-items: center; min-height: 62px; padding: 4px 2px; list-style: none; }
+  #cp-design summary::-webkit-details-marker { display: none; }
+  #cp-design summary::after { content: '+'; color: var(--accent); }
+  #cp-design details[open] > summary::after { content: '−'; }
+  #cp-design time { font: 26px/1 Georgia, serif; color: var(--accent); }
+  #cp-design small { display: block; font-size: 12px; }
+  #cp-design time small { margin-top: 3px; font: 11px/1.2 system-ui, sans-serif; }
+  #cp-design dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0 16px 14px 56px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 13px; }
+  #cp-design dd { margin: 0; text-align: right; }
+  #cp-design .featured { background: var(--wash); border-top: 2px solid var(--accent); padding: 16px; }
+  #cp-design .featured p { margin: 0; color: var(--sub); font-size: 13px; }
+  #cp-design .featured dl { margin: 13px 0 0; }
+  #cp-design .upcoming summary { grid-template-columns: 1fr 14px; }
+  #cp-design .upcoming ul { padding-left: 19px; margin-top: 0; font-size: 13px; }
+  #cp-design footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 10px; border-top: 1px solid var(--rule); padding: 10px 20px; color: var(--sub); font-size: 11px; }
+  #cp-design footer [aria-current] { font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 380px) {
+    #cp-design main, #cp-design header, #cp-design footer { padding-inline: 12px; }
+    #cp-design dl { margin-left: 0; }
+  }
+</style>

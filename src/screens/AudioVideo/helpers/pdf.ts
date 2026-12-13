@@ -1,3 +1,4 @@
+import { appLanguage } from "../../../i18n/languages";
 import { mainTranslations } from "../../../../localization";
 import { IMeeting } from "../../../contexts/interfaces";
 import useLocaLization from "../../../hooks/useLocalization";
@@ -36,7 +37,7 @@ export function buildAudioVideoPDF(meetings: IMeeting[], month: string) {
     .map(
       (meeting) => `
         <tr class="text-center">
-                                    <td>${new Date(meeting.date).toLocaleDateString('pl-PL')}</td>
+                                    <td>${new Date(meeting.date).toLocaleDateString(appLanguage())}</td>
                                         <td>${meeting.audioVideo?.videoOperator?.name}</td>
                                         <td>${meeting.audioVideo?.audioOperator?.name || audioVideoTranslate.t("noAssignmentText")}</td>
                                         <td>${meeting.audioVideo?.microphone1Operator?.name}</td>
@@ -86,7 +87,7 @@ export function buildAttendantsPDF(meetings: IMeeting[], month: string) {
     .map(
       (meeting) => `
         <tr class="text-center">
-                                    <td>${new Date(meeting.date).toLocaleDateString('pl-PL')}</td>
+                                    <td>${new Date(meeting.date).toLocaleDateString(appLanguage())}</td>
                                     <td>${meeting.ordinal?.hallway1?.name}</td>
                                     <td>${meeting.ordinal?.hallway2?.name || audioVideoTranslate.t("noAssignmentText")}</td>
                                     <td>${meeting.ordinal?.auditorium?.name}</td>

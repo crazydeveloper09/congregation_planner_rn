@@ -4,7 +4,7 @@ import { View, StyleSheet, Alert, Platform } from 'react-native';
 import { Context as PreachersContext } from '../../contexts/PreachersContext';
 import ButtonC from '../../commonComponents/Button';
 import Loading from '../../commonComponents/Loading';
-import DropDownPicker from 'react-native-dropdown-picker';
+import DropDownPicker from "../../commonComponents/ThemedDropdown";
 import { IPreacher } from '../../contexts/interfaces';
 import MyInput from '../../commonComponents/MyInput';
 import Label from '../../commonComponents/Label';
@@ -36,6 +36,7 @@ const PreachersEditScreen: React.FC<PreachersEditScreenProps> = ({ navigation, r
     const [rolesItems, setRolesItems] = useState([
         {label: preacherTranslate.t("ui"), value: "ui"},
         {label: preacherTranslate.t("can_see_meetings"), value: 'can_see_meetings', parent: "ui"},
+        {label: preacherTranslate.t("can_edit_weekly_plans"), value: "can_edit_weekly_plans", parent: "ui"},
         {label: preacherTranslate.t("can_edit_meetings"), value: 'can_edit_meetings', parent: "ui"},
         {label: preacherTranslate.t("can_see_minimeetings"), value: 'can_see_minimeetings', parent: "ui"},
         {label: preacherTranslate.t("can_edit_minimeetings"), value: 'can_edit_minimeetings', parent: "ui"},

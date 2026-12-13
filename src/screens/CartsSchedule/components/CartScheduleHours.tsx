@@ -1,15 +1,18 @@
+import { usePalette } from "../../../helpers/appearance";
+import { scheduleIcons } from "../../../helpers/scheduleIcons";
+import { useScheduleCardStyles } from "../../../commonComponents/scheduleCardStyles";
 import React, { useContext, useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet, TouchableOpacity } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { ICartDay, ICartHour, IPreacher } from "../../../contexts/interfaces";
 import { Context as CartsScheduleContext } from "../../../contexts/CartsScheduleContext";
 import { Context as PreachersContext } from "../../../contexts/PreachersContext";
 import { Context as AuthContext } from "../../../contexts/AuthContext";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import DropDownPicker from "react-native-dropdown-picker";
+import OutlinedFormSelect from "../../../commonComponents/OutlinedFormSelect";
 import ButtonC from "../../../commonComponents/Button";
-import { Switch } from "@rneui/base";
-import Label from "../../../commonComponents/Label";
-import MyInput from "../../../commonComponents/MyInput";
+import { ScheduleFormSwitch } from "../../../commonComponents/ScheduleForm";
+import OutlinedFormInput from "../../../commonComponents/OutlinedFormInput";
 import { defaultDropdownStyles } from "../../defaultStyles";
 import useLocaLization from "../../../hooks/useLocalization";
 import { cartScheduleTranslations } from "../translations";
@@ -20,11 +23,10 @@ interface CartsScheduleHoursProps {
   hour: ICartHour;
   preachers: IPreacher[];
   day: ICartDay;
-  refresh: Function;
   dayItems: number;
 }
 
-const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers, day, refresh, dayItems }) => {
+const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers, day, dayItems }) => {
   const cartScheduleTranslate = useLocaLization(cartScheduleTranslations)
   const [preacher1Value, setPreacher1Value] = useState("");
   const [preacher1Open, setPreacher1Open] = useState(false);
@@ -41,11 +43,13 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
   const [isOtherPreacher2, setIsOtherPreacher2] = useState<boolean>(false);
   const [otherPreacher2, setOtherPreacher2] = useState<string>("")
   const [editMode, setEditMode] = useState(false);
+  const scheduleCardStyles = useScheduleCardStyles();
+  const palette = usePalette();
   const { assignPreachersToHours } = useContext(CartsScheduleContext);
   const {state} = useContext(PreachersContext)
   const authContext = useContext(AuthContext)
   const settingsContext = useContext(SettingsContext);
-  const dropdownStyles = defaultDropdownStyles(settingsContext.state.fontIncrement)
+  const dropdownStyles = defaultDropdownStyles(settingsContext.state.fontIncrement, settingsContext.state.mainColor)
 
   useEffect(() => {
     const currentPreacher = state.preacher;
@@ -77,9 +81,10 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
 
 
   return (
-    <View style={styles.container}>
-      <View style={styles.titleContainer}>
-        <Text style={[styles.title, { fontSize: 23 + settingsContext.state.fontIncrement }]}>
+    <View style={[scheduleCardStyles.card, scheduleCardStyles.listCard]}>
+      <View style={[scheduleCardStyles.header, { borderLeftColor: settingsContext.state.mainColor }]}>
+        <MaterialCommunityIcons name={scheduleIcons.carts} size={22} color={palette.dark ? palette.accent : settingsContext.state.mainColor} />
+        <Text style={[scheduleCardStyles.heading, styles.title, { fontSize: 17 + settingsContext.state.fontIncrement }]}>
           {settingsContext.state.format12h ? convertTo12HourRange(hour?.timeDescription) : hour?.timeDescription} {dayItems > 1 && `(${day.place})`}
         </Text>
         {((state.preacher?.roles?.includes("can_edit_cartSchedule") || state.preacher?.roles?.includes("can_self-assign_cartHour")) || authContext.state.whoIsLoggedIn === "admin") && <TouchableOpacity onPress={() => setEditMode(!editMode)}>
@@ -87,8 +92,9 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
         </TouchableOpacity>}
       
       </View>
+      <View style={[scheduleCardStyles.body, scheduleCardStyles.separator]}>
       {editMode ? <>
-        {!isOtherPreacher1 && <DropDownPicker 
+        {!isOtherPreacher1 && <OutlinedFormSelect
                 value={preacher1Value}
                 setValue={setPreacher1Value}
                 open={preacher1Open}
@@ -96,12 +102,10 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
                 items={preacher1Items}
                 listMode="MODAL"
                 searchable
-                containerStyle={{
-                  marginVertical: 10
-                }}
                 modalTitleStyle={dropdownStyles.text}
-                labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
+                style={dropdownStyles.container}
+                labelStyle={dropdownStyles.text}
+                placeholderStyle={dropdownStyles.placeholder}
                 modalTitle={cartScheduleTranslate.t("choosePreacher1Label", { timeDescription: hour?.timeDescription })}
                 placeholder={cartScheduleTranslate.t("choosePreacher1Placeholder")}
                 modalContentContainerStyle={{
@@ -112,16 +116,15 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
                 }}
             />}
             {(state.preacher?.roles?.includes("can_edit_cartSchedule") || authContext.state.whoIsLoggedIn === "admin") && <>
-              <Label text={cartScheduleTranslate.t("isOtherPreacher1SwitchText")} />
-              <Switch  
+              <ScheduleFormSwitch
+                  label={cartScheduleTranslate.t("isOtherPreacher1SwitchText")}
                   value={isOtherPreacher1}
-                  onValueChange={(value) => setIsOtherPreacher1(value)}
-                  style={{ alignSelf: "flex-start",  transform: [{ scaleX: 1.3 + (settingsContext.state.fontIncrement / 10) }, { scaleY: 1.3 + (settingsContext.state.fontIncrement / 10) }], marginVertical: 10 }}
-                  color={settingsContext.state.mainColor}
+                  onValueChange={setIsOtherPreacher1}
               />
 
               {isOtherPreacher1 && <>
-                  <MyInput 
+                  <OutlinedFormInput
+                      icon="account-outline"
                       value={otherPreacher1}
                       onChangeText={setOtherPreacher1}
                       label={cartScheduleTranslate.t("otherPreacher1Label")}
@@ -131,20 +134,18 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
               </>}  
             </>
             }
-            {!isOtherPreacher2 && <DropDownPicker 
+            {!isOtherPreacher2 && <OutlinedFormSelect
                 value={preacher2Value}
                 setValue={setPreacher2Value}
                 open={preacher2Open}
                 setOpen={setPreacher2Open}
                 items={preacher2Items}
                 modalTitleStyle={dropdownStyles.text}
-                labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
+                style={dropdownStyles.container}
+                labelStyle={dropdownStyles.text}
+                placeholderStyle={dropdownStyles.placeholder}
                 listMode="MODAL"
                 searchable
-                containerStyle={{
-                  marginVertical: 10
-                }}
                 modalTitle={cartScheduleTranslate.t("choosePreacher2Label", { timeDescription: hour?.timeDescription })}
                 placeholder={cartScheduleTranslate.t("choosePreacher2Placeholder")}
                 modalContentContainerStyle={{
@@ -155,15 +156,14 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
                 }}  
             />}
             {(state.preacher?.roles?.includes("can_edit_cartSchedule") || authContext.state.whoIsLoggedIn === "admin") && <>
-              <Label text={cartScheduleTranslate.t("isOtherPreacher2SwitchText")} />
-              <Switch  
+              <ScheduleFormSwitch
+                  label={cartScheduleTranslate.t("isOtherPreacher2SwitchText")}
                   value={isOtherPreacher2}
-                  onValueChange={(value) => setIsOtherPreacher2(value)}
-                  style={{ alignSelf: "flex-start",  transform: [{ scaleX: 1.3 + (settingsContext.state.fontIncrement / 10) }, { scaleY: 1.3 + (settingsContext.state.fontIncrement / 10) }], marginVertical: 10 }}
-                  color={settingsContext.state.mainColor}
+                  onValueChange={setIsOtherPreacher2}
               />
               {isOtherPreacher2 && <>
-                  <MyInput 
+                  <OutlinedFormInput
+                      icon="account-outline"
                       value={otherPreacher2}
                       onChangeText={setOtherPreacher2}
                       label={cartScheduleTranslate.t("otherPreacher2Label")}
@@ -179,39 +179,26 @@ const CartsScheduleHours: React.FC<CartsScheduleHoursProps> = ({ hour, preachers
               onPress={() => {
                 assignPreachersToHours(hour?._id, preacher1Value, preacher2Value, otherPreacher1, otherPreacher2, day)
                 setEditMode(false)
-                refresh()
               }}
             />
       </> : <>
         
-        <Text style={[styles.preacher, !(hour?.preacher1?.name || hour.otherPreacher1) && { color: settingsContext.state.mainColor }, {fontSize: 18 + settingsContext.state.fontIncrement}]}>{hour?.preacher1?.name || hour.otherPreacher1 || cartScheduleTranslate.t("freeSpot")}</Text>
+        <Text style={[styles.preacher, !(hour?.preacher1?.name || hour.otherPreacher1) && { color: palette.dark ? palette.accent : settingsContext.state.mainColor }, {fontSize: 18 + settingsContext.state.fontIncrement}]}>{hour?.preacher1?.name || hour.otherPreacher1 || cartScheduleTranslate.t("freeSpot")}</Text>
     
-        <Text style={[styles.preacher, !(hour?.preacher2?.name || hour.otherPreacher2) && { color: settingsContext.state.mainColor }, {fontSize: 18 + settingsContext.state.fontIncrement}]}>{hour?.preacher2?.name || hour.otherPreacher2 || cartScheduleTranslate.t("freeSpot")}</Text>
+        <Text style={[styles.preacher, !(hour?.preacher2?.name || hour.otherPreacher2) && { color: palette.dark ? palette.accent : settingsContext.state.mainColor }, {fontSize: 18 + settingsContext.state.fontIncrement}]}>{hour?.preacher2?.name || hour.otherPreacher2 || cartScheduleTranslate.t("freeSpot")}</Text>
       </>}
       
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    paddingTop: 15,
-  },
-  titleContainer: {
-    paddingVertical: 5,
-    borderBottomWidth: 1,
-    borderBottomColor: "black",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center"
-  },
-  title: {
-    fontSize: 23,
-    fontWeight: "700",
-  },
+  title: { flex: 1 },
   preacher: {
-    paddingVertical: 8,
-    fontSize: 18,
+    paddingVertical: 4,
+    fontFamily: "InterRegular",
+    fontSize: 15,
   },
 });
 

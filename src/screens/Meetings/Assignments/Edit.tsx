@@ -1,8 +1,9 @@
+import { preacherOption } from "../../../helpers/preacherOption";
+import { assignmentTopicKey, inScheduleMonth, meetingTypeKey, scheduleMonthLabel } from "../../../i18n/scheduleLabels";
+import ScheduleForm, { ScheduleFormSection, ScheduleFormSwitch } from "../../../commonComponents/ScheduleForm";
 import React, { useContext, useEffect, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
 import ButtonC from "../../../commonComponents/Button";
-import { Switch } from "@rneui/base";
-import DropDownPicker from "react-native-dropdown-picker";
+import OutlinedFormSelect from "../../../commonComponents/OutlinedFormSelect";
 import { Context as MeetingContext } from "../../../contexts/MeetingContext";
 import {
   IMeeting,
@@ -11,23 +12,18 @@ import {
 import Meeting from "../components/Meeting";
 import AudioVideo from "../../AudioVideo/components/AudioVideo";
 import Attendant from "../../AudioVideo/components/Attendant";
-import MyInput from "../../../commonComponents/MyInput";
+import OutlinedFormInput from "../../../commonComponents/OutlinedFormInput";
 import Label from "../../../commonComponents/Label";
-import { months } from "../../../../defaultData";
 import {
   defaultDropdownStyles,
-  defaultSwitchStyles,
 } from "../../defaultStyles";
 import useLocaLization from "../../../hooks/useLocalization";
 import { meetingAssignmentTranslations } from "./translations";
 import { mainTranslations } from "../../../../localization";
 import { attendantTranslations } from "../../AudioVideo/Attendants/translations";
-import { meetingsTranslations } from "../translations";
 import { Context as SettingsContext } from "../../../contexts/SettingsContext";
 import { Context as PreacherContext } from "../../../contexts/PreachersContext";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { chooseFontColorAndIcon } from "./helpers/types";
-import { useResponsive } from "../../../hooks/useResponsive";
 import { isWeb } from "../../../helpers/devices";
 
 interface MeetingAssignmentEditScreenProps {
@@ -42,13 +38,11 @@ interface MeetingAssignmentEditScreenProps {
 const MeetingAssignmentEditScreen: React.FC<
   MeetingAssignmentEditScreenProps
 > = ({ route }) => {
-  const { isDesktop } = useResponsive()
   const meetingAssignmentsTranslate = useLocaLization(
     meetingAssignmentTranslations
   );
   const mainTranslate = useLocaLization(mainTranslations);
   const attendantTranslate = useLocaLization(attendantTranslations);
-  const meetingTranslate = useLocaLization(meetingsTranslations);
   const [participantValue, setParticipantValue] = useState("");
   const [participantOpen, setParticipantOpen] = useState(false);
   const [participantItems, setParticipantItems] = useState([
@@ -60,7 +54,7 @@ const MeetingAssignmentEditScreen: React.FC<
   const [typeValue, setTypeValue] = useState<string>("");
   const [typeOpen, setTypeOpen] = useState<boolean>(false);
   const [typeItems, setTypeItems] = useState(
-    route.params.meeting.type === meetingTranslate.t("weekend")
+    meetingTypeKey(route.params.meeting.type) === "weekend"
       ? [
           {
             label: meetingAssignmentsTranslate.t("bibleTalk"),
@@ -156,11 +150,9 @@ const MeetingAssignmentEditScreen: React.FC<
     const allPreachers = preachersContext.state.allPreachers;
 
     const meetingDate = new Date(route.params.meeting.date);
-    const currentMonth = `${
-      months[meetingDate.getMonth()]
-    } ${meetingDate.getFullYear()}`;
+    const currentMonth = scheduleMonthLabel(meetingDate);
     const currentMonthMeetings = state.allMeetings?.filter(
-      (meeting) => meeting.month === currentMonth
+      (meeting) => inScheduleMonth(meeting.date, meetingDate)
     );
     const selectParticipantItems = allPreachers!
       .filter(
@@ -175,14 +167,11 @@ const MeetingAssignmentEditScreen: React.FC<
             (assignment) => assignment.participant?.name === preacher.name
           ).length;
         });
-        return {
-          label: meetingAssignmentsTranslate.t("assignmentsCounter", {
-            name: preacher.name,
+        return preacherOption(preacher, meetingAssignmentsTranslate.t("assignmentsCounter", {
+            name: "",
             currentMonth,
             alreadyAssigned,
-          }),
-          value: preacher._id,
-        } as never;
+          })) as never;
       });
     const readerItems = allPreachers!
       .filter((preacher) => preacher.roles.includes("can_be_reader"))
@@ -193,14 +182,11 @@ const MeetingAssignmentEditScreen: React.FC<
             (assignment) => assignment.reader?.name === preacher.name
           ).length;
         });
-        return {
-          label: meetingAssignmentsTranslate.t("readingCounter", {
-            name: preacher.name,
+        return preacherOption(preacher, meetingAssignmentsTranslate.t("readingCounter", {
+            name: "",
             currentMonth,
             alreadyRead,
-          }),
-          value: preacher._id,
-        } as never;
+          })) as never;
       });
     const helperItems = allPreachers!
       .filter((preacher) => preacher.roles.includes("can_do_exercise"))
@@ -226,7 +212,9 @@ const MeetingAssignmentEditScreen: React.FC<
   useEffect(() => {
     setParticipantValue(route.params.assignment.participant?._id);
     setTypeValue(route.params.assignment.type);
-    setDefaultTopicValue(route.params.assignment?.defaultTopic || "");
+    const defaultTopic = route.params.assignment?.defaultTopic || "";
+    const topicKey = assignmentTopicKey(defaultTopic);
+    setDefaultTopicValue(topicKey ? meetingAssignmentsTranslate.t(topicKey) : defaultTopic);
     setTopic(route.params.assignment.topic);
     if (route.params.assignment.reader) {
       setReaderValue(route.params.assignment.reader._id);
@@ -242,254 +230,192 @@ const MeetingAssignmentEditScreen: React.FC<
   }, [route.params.assignment]);
 
   return (
-    <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" style={styles.container} contentContainerStyle={isDesktop && { width: '50%', marginHorizontal: 'auto'}}>
-      <Text
-        style={[
-          styles.meeting,
-          {
-            color: settingsContext.state.mainColor,
-            fontSize: 21 + settingsContext.state.fontIncrement,
-          },
-        ]}
-      >
-        {meetingAssignmentsTranslate.t("seeOtherAssignmentsLabel")}
-      </Text>
-      <Meeting
-        meeting={route.params.meeting}
-        filter={mainTranslate.t("all")}
-        shouldAutomaticallyExpand={false}
-      />
-      <Text
-        style={[
-          styles.meeting,
-          {
-            color: settingsContext.state.mainColor,
-            fontSize: 21 + settingsContext.state.fontIncrement,
-            marginTop: 15,
-          },
-        ]}
-      >
-        Audio-video
-      </Text>
-      <AudioVideo
-        meeting={route.params.meeting}
-        audioVideo={route.params.meeting.audioVideo}
-        shouldAutomaticallyExpand={false}
-      />
-      <Text
-        style={[
-          styles.meeting,
-          {
-            color: settingsContext.state.mainColor,
-            fontSize: 21 + settingsContext.state.fontIncrement,
-            marginTop: 15,
-          },
-        ]}
-      >
-        {attendantTranslate.t("sectionText")}
-      </Text>
-      <Attendant
-        meeting={route.params.meeting}
-        attendant={route.params.meeting.ordinal}
-        shouldAutomaticallyExpand={false}
-      />
-
-      <Label text={meetingAssignmentsTranslate.t("typeLabel")} />
-      <DropDownPicker
-        value={typeValue}
-        setValue={setTypeValue}
-        open={typeOpen}
-        setOpen={setTypeOpen}
-        items={typeItems}
-        modalTitleStyle={dropdownStyles.text}
-        labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-        placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-        listMode="MODAL"
-        modalTitle={meetingAssignmentsTranslate.t("typeLabel")}
-        placeholder={meetingAssignmentsTranslate.t("typePlaceholder")}
-      />
-
-      {route.params.meeting.type === meetingTranslate.t("midWeek") &&
-        defaultTopicValue && (
-          <>
-            <Label text={meetingAssignmentsTranslate.t("defaultTopicLabel")} />
-            <DropDownPicker
-              value={defaultTopicValue}
-              setValue={setDefaultTopicValue}
-              open={defaultTopicOpen}
-              setOpen={setDefaultTopicOpen}
-              items={defaultTopicItems}
-              modalTitleStyle={dropdownStyles.text}
-              labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-              placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-              listMode="MODAL"
-              modalTitle={meetingAssignmentsTranslate.t("defaultTopicLabel")}
-              placeholder={meetingAssignmentsTranslate.t(
-                "defaultTopicPlaceholder"
-              )}
-            />
-          </>
-        )}
-
-      {defaultTopicValue === "" && (
-        <MyInput
-          value={topic}
-          onChangeText={setTopic}
-          label={meetingAssignmentsTranslate.t("topicLabel")}
-          placeholder={meetingAssignmentsTranslate.t("topicPlaceholder")}
+    <ScheduleForm>
+      <ScheduleFormSection title={meetingAssignmentsTranslate.t("seeOtherAssignmentsLabel")} icon="calendar-text-outline" collapsible>
+        <Meeting
+          meeting={route.params.meeting}
+          filter={mainTranslate.t("all")}
+          shouldAutomaticallyExpand={false}
         />
-      )}
+        <Label text="Audio-video" />
+        <AudioVideo
+          meeting={route.params.meeting}
+          audioVideo={route.params.meeting.audioVideo}
+          shouldAutomaticallyExpand={false}
+        />
+        <Label text={attendantTranslate.t("sectionText")} />
+        <Attendant
+          meeting={route.params.meeting}
+          attendant={route.params.meeting.ordinal}
+          shouldAutomaticallyExpand={false}
+        />
+      </ScheduleFormSection>
+      <ScheduleFormSection title={meetingAssignmentsTranslate.t("formAssignment")} icon="clipboard-text-outline">
+        <OutlinedFormSelect
+          value={typeValue}
+          setValue={setTypeValue}
+          open={typeOpen}
+          setOpen={setTypeOpen}
+          items={typeItems}
+          modalTitleStyle={dropdownStyles.text}
+          style={dropdownStyles.container}
+          labelStyle={dropdownStyles.text}
+          placeholderStyle={dropdownStyles.placeholder}
+          listMode="MODAL"
+          modalTitle={meetingAssignmentsTranslate.t("typeLabel")}
+          placeholder={meetingAssignmentsTranslate.t("typePlaceholder")}
+        />
 
-      <Label text={meetingAssignmentsTranslate.t("participantLabel")} />
-      <DropDownPicker
-        value={participantValue}
-        setValue={setParticipantValue}
-        open={participantOpen}
-        setOpen={setParticipantOpen}
-        items={participantItems}
-        modalTitleStyle={dropdownStyles.text}
-        labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-        placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-        listMode="MODAL"
-        searchable
-        modalTitle={meetingAssignmentsTranslate.t("participantLabel")}
-        placeholder={meetingAssignmentsTranslate.t("participantPlaceholder")}
-        modalContentContainerStyle={{
-          maxHeight: '100%',
-        }}
-        scrollViewProps={{
-          nestedScrollEnabled: true,
-        }}  
-      />
-
-      {(typeValue === "watchtowerStudy" ||
-        defaultTopicValue ===
-          meetingAssignmentsTranslate.t("congregationStudy")) && (
-        <>
-          <Label text={meetingAssignmentsTranslate.t("readerLabel")} />
-          <DropDownPicker
-            value={readerValue}
-            setValue={setReaderValue}
-            open={readerOpen}
-            setOpen={setReaderOpen}
-            items={readerItems}
-            modalTitleStyle={dropdownStyles.text}
-            labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-            placeholderStyle={[dropdownStyles.container, dropdownStyles.text]}
-            listMode="MODAL"
-            modalTitle={meetingAssignmentsTranslate.t("readerLabel")}
-            placeholder={meetingAssignmentsTranslate.t("readerPlaceholder")}
-          />
-        </>
-      )}
-      {typeValue === "applyYourselfToMinistry" && (
-        <>
-          <Label text={meetingAssignmentsTranslate.t("isHelperSwitchLabel")} />
-          <Switch
-            value={isHelper}
-            onValueChange={(value) => {
-              setIsHelper(value);
-            }}
-            style={
-              defaultSwitchStyles(
-                settingsContext.state.fontIncrement,
-                isHelper,
-                "left"
-              ).container
-            }
-            color={settingsContext.state.mainColor}
-          />
-          {isHelper && (
+        {meetingTypeKey(route.params.meeting.type) === "midWeek" &&
+          defaultTopicValue && (
             <>
-              <Label text={meetingAssignmentsTranslate.t("helperLabel")} />
-              <DropDownPicker
-                value={helperValue}
-                setValue={setHelperValue}
-                open={helperOpen}
-                setOpen={setHelperOpen}
-                items={helperItems}
+              <OutlinedFormSelect
+                value={defaultTopicValue}
+                setValue={setDefaultTopicValue}
+                open={defaultTopicOpen}
+                setOpen={setDefaultTopicOpen}
+                items={defaultTopicItems}
                 modalTitleStyle={dropdownStyles.text}
-                labelStyle={[dropdownStyles.container, dropdownStyles.text]}
-                placeholderStyle={[
-                  dropdownStyles.container,
-                  dropdownStyles.text,
-                ]}
+                style={dropdownStyles.container}
+                labelStyle={dropdownStyles.text}
+                placeholderStyle={dropdownStyles.placeholder}
                 listMode="MODAL"
-                modalTitle={meetingAssignmentsTranslate.t("helperLabel")}
-                placeholder={meetingAssignmentsTranslate.t("helperPlaceholder")}
-                searchable={true}
-              />
-            </>
-          )}
-        </>
-      )}
-      {typeValue === "bibleTalk" && (
-        <>
-          <Label
-            text={meetingAssignmentsTranslate.t(
-              "isOtherParticipantSwitchLabel"
-            )}
-          />
-          <Switch
-            value={isOtherParticipant}
-            onValueChange={(value) => {
-              setIsOtherParticipant(value);
-              value === true && setOtherParticipant("");
-            }}
-            style={
-              defaultSwitchStyles(
-                settingsContext.state.fontIncrement,
-                isOtherParticipant,
-                "left"
-              ).container
-            }
-            color={settingsContext.state.mainColor}
-          />
-          {isOtherParticipant && (
-            <>
-              <MyInput
-                value={otherParticipant}
-                onChangeText={setOtherParticipant}
-                label={meetingAssignmentsTranslate.t("otherParticipantLabel")}
+                modalTitle={meetingAssignmentsTranslate.t("defaultTopicLabel")}
                 placeholder={meetingAssignmentsTranslate.t(
-                  "otherParticipantPlaceholder"
+                  "defaultTopicPlaceholder"
                 )}
               />
             </>
           )}
-        </>
-      )}
-      <View style={{ marginBottom: 40, marginTop: 20 }}>
-        <ButtonC
-          title={meetingAssignmentsTranslate.t("editText")}
-          isLoading={state.isLoading}
-          onPress={() =>
-            editAssignment(
-              route.params.meeting?._id,
-              route.params.assignment?._id,
-              topic,
-              typeValue,
-              participantValue,
-              readerValue,
-              otherParticipant,
-              defaultTopicValue,
-              helperValue
-            )
-          }
+
+        {defaultTopicValue === "" && (
+          <OutlinedFormInput
+            icon="text-box-outline"
+            value={topic}
+            onChangeText={setTopic}
+            label={meetingAssignmentsTranslate.t("topicLabel")}
+            placeholder={meetingAssignmentsTranslate.t("topicPlaceholder")}
+          />
+        )}
+      </ScheduleFormSection>
+      <ScheduleFormSection title={meetingAssignmentsTranslate.t("formPeople")} icon="account-group-outline">
+        <OutlinedFormSelect
+          value={participantValue}
+          setValue={setParticipantValue}
+          open={participantOpen}
+          setOpen={setParticipantOpen}
+          items={participantItems}
+          modalTitleStyle={dropdownStyles.text}
+          style={dropdownStyles.container}
+          labelStyle={dropdownStyles.text}
+          placeholderStyle={dropdownStyles.placeholder}
+          listMode="MODAL"
+          searchable
+          modalTitle={meetingAssignmentsTranslate.t("participantLabel")}
+          placeholder={meetingAssignmentsTranslate.t("participantPlaceholder")}
+          modalContentContainerStyle={{
+            maxHeight: '100%',
+          }}
+          scrollViewProps={{
+            nestedScrollEnabled: true,
+          }}
         />
-      </View>
-    </KeyboardAwareScrollView>
+
+        {(typeValue === "watchtowerStudy" ||
+          defaultTopicValue ===
+            meetingAssignmentsTranslate.t("congregationStudy")) && (
+          <>
+            <OutlinedFormSelect
+              value={readerValue}
+              setValue={setReaderValue}
+              open={readerOpen}
+              setOpen={setReaderOpen}
+              items={readerItems}
+              modalTitleStyle={dropdownStyles.text}
+              style={dropdownStyles.container}
+              labelStyle={dropdownStyles.text}
+              placeholderStyle={dropdownStyles.placeholder}
+              listMode="MODAL"
+              modalTitle={meetingAssignmentsTranslate.t("readerLabel")}
+              placeholder={meetingAssignmentsTranslate.t("readerPlaceholder")}
+            />
+          </>
+        )}
+        {typeValue === "applyYourselfToMinistry" && (
+          <>
+            <ScheduleFormSwitch
+              label={meetingAssignmentsTranslate.t("isHelperSwitchLabel")}
+              value={isHelper}
+              onValueChange={(value) => {
+                setIsHelper(value);
+              }}
+            />
+            {isHelper && (
+              <>
+                <OutlinedFormSelect
+                  value={helperValue}
+                  setValue={setHelperValue}
+                  open={helperOpen}
+                  setOpen={setHelperOpen}
+                  items={helperItems}
+                  modalTitleStyle={dropdownStyles.text}
+                  style={dropdownStyles.container}
+                  labelStyle={dropdownStyles.text}
+                  placeholderStyle={dropdownStyles.placeholder}
+                  listMode="MODAL"
+                  modalTitle={meetingAssignmentsTranslate.t("helperLabel")}
+                  placeholder={meetingAssignmentsTranslate.t("helperPlaceholder")}
+                  searchable={true}
+                />
+              </>
+            )}
+          </>
+        )}
+        {typeValue === "bibleTalk" && (
+          <>
+            <ScheduleFormSwitch
+              label={meetingAssignmentsTranslate.t("isOtherParticipantSwitchLabel")}
+              value={isOtherParticipant}
+              onValueChange={(value) => {
+                setIsOtherParticipant(value);
+                value === true && setOtherParticipant("");
+              }}
+            />
+            {isOtherParticipant && (
+              <>
+                <OutlinedFormInput
+                  icon="account-outline"
+                  value={otherParticipant}
+                  onChangeText={setOtherParticipant}
+                  label={meetingAssignmentsTranslate.t("otherParticipantLabel")}
+                  placeholder={meetingAssignmentsTranslate.t(
+                    "otherParticipantPlaceholder"
+                  )}
+                />
+              </>
+            )}
+          </>
+        )}
+      </ScheduleFormSection>
+      <ButtonC
+        title={meetingAssignmentsTranslate.t("editText")}
+        isLoading={state.isLoading}
+        onPress={() =>
+          editAssignment(
+            route.params.meeting?._id,
+            route.params.assignment?._id,
+            topic,
+            typeValue,
+            participantValue,
+            readerValue,
+            otherParticipant,
+            defaultTopicValue,
+            helperValue
+          )
+        }
+      />
+    </ScheduleForm>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    padding: 15,
-  },
-  meeting: {
-    fontSize: 21,
-    fontFamily: "PoppinsSemiBold",
-  },
-});
 
 export default MeetingAssignmentEditScreen;

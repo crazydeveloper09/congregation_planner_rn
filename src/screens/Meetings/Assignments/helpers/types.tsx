@@ -1,7 +1,11 @@
+import { accentTint, darkPalette, lightPalette } from "../../../../helpers/appearance";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ReactElement } from "react";
 
-export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0): {icon: ReactElement, fontColor: string, role: string} => {
+export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0, dark = false): { icon: ReactElement, fontColor: string, backgroundColor: string, foregroundColor: string, role: string } => {
+    const palette = dark ? darkPalette : lightPalette;
+    const foregroundColor = type === "bibleTalk" ? palette.text : "white";
+    let backgroundColor: string | undefined;
     let fontColor: string;
     let icon: ReactElement;
     let role: string;
@@ -11,18 +15,19 @@ export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0):
           icon = <MaterialCommunityIcons
               name="book-open-blank-variant"
               size={21 + fontIncrement}
-              color={"white"}
+              color={foregroundColor}
             />;
           role = "can_do_watchtower";
           break;
         }
         case "bibleTalk": {
-          fontColor = "#292929";
+          fontColor = palette.muted;
+          backgroundColor = accentTint(fontColor, palette.surface, 18);
           icon = (
             <MaterialCommunityIcons
               name="book-education"
               size={21 + fontIncrement}
-              color={"white"}
+              color={foregroundColor}
             />
           );
           role = "can_do_talk";
@@ -34,7 +39,7 @@ export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0):
             <MaterialCommunityIcons
               name="diamond-stone"
               size={21 + fontIncrement}
-              color={"white"}
+              color={foregroundColor}
             />
           );
           role = "can_do_treasures";
@@ -46,7 +51,7 @@ export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0):
             <MaterialCommunityIcons
               name="briefcase-upload"
               size={21 + fontIncrement}
-              color={"white"}
+              color={foregroundColor}
             />
           );
           role = "can_do_exercise";
@@ -55,7 +60,7 @@ export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0):
 
         case "livingAsChristians": {
           fontColor = "#942926";
-          icon = <MaterialCommunityIcons name="sheep" size={21 + fontIncrement} color={"white"} />;
+          icon = <MaterialCommunityIcons name="sheep" size={21 + fontIncrement} color={foregroundColor} />;
           role = "can_do_las"
           break;
         }
@@ -63,5 +68,5 @@ export const chooseFontColorAndIcon = (type: string, fontIncrement: number = 0):
           break;
         }
       }
-      return { icon, fontColor, role }
+      return { icon, fontColor, backgroundColor: backgroundColor || fontColor || "#435566", foregroundColor, role };
 }

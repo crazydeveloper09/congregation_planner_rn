@@ -1,3 +1,4 @@
+import OpenSettings from "../commonComponents/OpenSettings";
 import { createStackNavigator } from "@react-navigation/stack";
 import React, { useContext } from "react";
 import MeetingsIndexScreen from "../screens/Meetings/Index";
@@ -20,7 +21,7 @@ const MeetingsNavigator: React.FC = () => {
     const meetingTranslate = useLocaLization(meetingsTranslations);
     const settingsContext = useContext(SettingsContext);
     return (
-        <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: settingsContext.state.mainColor }, headerTitleStyle: headerStyles.title, headerTintColor: 'white' }}>
+        <Stack.Navigator screenOptions={{ headerRight: () => <OpenSettings />, headerStyle: { backgroundColor: settingsContext.state.mainColor }, headerTitleStyle: headerStyles.title, headerTintColor: 'white' }}>
             <Stack.Screen 
                 name="Meetings Index" 
                 component={MeetingsIndexScreen} 

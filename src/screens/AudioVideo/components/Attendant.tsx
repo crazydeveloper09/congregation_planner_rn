@@ -1,5 +1,10 @@
+import { usePalette } from "../../../helpers/appearance";
+import { appLanguage } from "../../../i18n/languages";
+import { scheduleIcons } from "../../../helpers/scheduleIcons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { useScheduleCardStyles } from "../../../commonComponents/scheduleCardStyles";
 import React, { useContext, useState } from "react";
-import { StyleSheet } from "react-native";
 import { IMeeting, IAttendant } from "../../../contexts/interfaces";
 import { ListItem } from "@rneui/themed";
 import NotFound from "../../../commonComponents/NotFound";
@@ -10,7 +15,6 @@ import { useNavigation } from "@react-navigation/native";
 import IconDescriptionValue from "../../../commonComponents/IconDescriptionValue";
 import IconLink from "../../../commonComponents/IconLink";
 import IconContainer from "../../../commonComponents/IconContainer";
-import { Divider } from "@rneui/base";
 import useLocaLization from "../../../hooks/useLocalization";
 import { attendantTranslations } from "../Attendants/translations";
 import { mainTranslations } from "../../../../localization";
@@ -27,12 +31,14 @@ const Attendant: React.FC<AttendantProps> = ({ attendant, meeting, shouldAutomat
       new Date().toLocaleDateString("pl-PL")
   );
   const navigation = useNavigation();
+  const scheduleCardStyles = useScheduleCardStyles();
+  const palette = usePalette();
   const { state } = useContext(PreachersContext);
   const authContext = useContext(AuthContext);
   const settingsContext = useContext(SettingsContext);
   const attendantTranslate = useLocaLization(attendantTranslations);
   const mainTranslate = useLocaLization(mainTranslations);
-  const dateToDisplay = new Date(meeting?.date).toLocaleString("pl-PL", {
+  const dateToDisplay = new Date(meeting?.date).toLocaleString(appLanguage(), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -42,19 +48,17 @@ const Attendant: React.FC<AttendantProps> = ({ attendant, meeting, shouldAutomat
   });
 
   return (
-    <>
+    <View style={[scheduleCardStyles.card, scheduleCardStyles.listCard]}>
       <ListItem.Accordion
-        containerStyle={{
-          backgroundColor: "rgba(0, 0, 0, 0.0)",
-          paddingHorizontal: 0,
-        }}
+        containerStyle={[scheduleCardStyles.header, { borderLeftColor: settingsContext.state.mainColor }]}
         content={
           <>
-            <ListItem.Content>
+                <MaterialCommunityIcons name={scheduleIcons.attendants} size={22} color={palette.dark ? palette.accent : settingsContext.state.mainColor} />
+                <ListItem.Content>
               <ListItem.Title
                 style={[
-                  styles.date,
-                  { fontSize: 20 + settingsContext.state.fontIncrement },
+                  scheduleCardStyles.heading,
+                  { fontSize: 17 + settingsContext.state.fontIncrement },
                 ]}
               >
                 {dateToDisplay}{" "}
@@ -70,6 +74,7 @@ const Attendant: React.FC<AttendantProps> = ({ attendant, meeting, shouldAutomat
           setExpanded(!expanded);
         }}
       >
+        <View style={[scheduleCardStyles.body, scheduleCardStyles.separator]}>
         {attendant ? (
           <>
             <IconDescriptionValue
@@ -149,17 +154,12 @@ const Attendant: React.FC<AttendantProps> = ({ attendant, meeting, shouldAutomat
             )}
           </>
         )}
+      </View>
       </ListItem.Accordion>
-      <Divider />
-    </>
+
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
-  date: {
-    fontFamily: "MontserratRegular",
-    fontSize: 20,
-  },
-});
 
 export default Attendant;

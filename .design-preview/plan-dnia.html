@@ -1,0 +1,288 @@
+<div class="viz-dotted-background" id="cp-home">
+  <article>
+    <header><i data-lucide="calendar-days" aria-hidden="true"></i> Planer zboru <button type="button" class="settings" aria-label="Ustawienia" aria-pressed="false" aria-controls="cp-settings"><i data-lucide="settings" aria-hidden="true"></i></button></header>
+    <main data-screen="home">
+      <h1>Plan dnia</h1>
+      <div class="week" role="group" aria-label="Wybór tygodnia">
+        <button type="button" data-week-step="-1" aria-label="Poprzedni tydzień"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <p class="range" aria-live="polite">30 listopada – 6 grudnia</p>
+        <button type="button" data-week-step="1" aria-label="Następny tydzień"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="days" role="group" aria-label="Dni tygodnia">
+        <button type="button" data-day="0" aria-pressed="false"><small>Pon</small>30</button>
+        <button type="button" data-day="1" aria-pressed="false"><small>Wt</small>1</button>
+        <button type="button" data-day="2" aria-pressed="true"><small>Śr</small>2<span class="dot"><span class="sr-only"> zawiera wpisy</span></span></button>
+        <button type="button" data-day="3" aria-pressed="false"><small>Czw</small>3</button>
+        <button type="button" data-day="4" aria-pressed="false"><small>Pt</small>4</button>
+        <button type="button" data-day="5" aria-pressed="false"><small>Sob</small>5<span class="dot"><span class="sr-only"> zawiera wpisy</span></span></button>
+        <button type="button" data-day="6" aria-pressed="false"><small>Nd</small>6<span class="dot"><span class="sr-only"> zawiera wpisy</span></span></button>
+      </div>
+      <section class="event" aria-live="polite" aria-atomic="true">
+        <div class="event-heading">
+          <time>18:30</time>
+          <div><h2>Zebranie w tygodniu</h2><p>Sala Królestwa</p></div>
+        </div>
+        <dl>
+          <div><dt>Prowadzący</dt><dd>Piotr Nowak</dd></div>
+          <div><dt>Modlitwa początkowa</dt><dd>Adam Lis</dd></div>
+          <div><dt>Pieśń początkowa</dt><dd>32</dd></div>
+        </dl>
+        <p class="empty" hidden>Brak wpisów na ten dzień</p>
+        <div class="other" data-date="2">
+          <div><time>16:30</time><strong>Zbiórka do służby</strong><small>Sala Królestwa</small></div>
+          <div><time>18:15</time><strong>Dyżur audio–wideo</strong><small>Paweł Gaj · Dźwięk</small></div>
+        </div>
+        <div class="other" data-date="5" hidden>
+          <div><time>10:00</time><strong>Dyżur przy wózku</strong><small>Rynek · Anna Lis i Marta Nowak</small></div>
+        </div>
+      </section>
+    </main>
+    <main data-screen="meetings" hidden>
+      <h1>Zebrania</h1>
+      <div class="week" role="group" aria-label="Wybór tygodnia">
+        <button type="button" data-week-step="-1" aria-label="Poprzedni tydzień"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <p class="range" aria-live="polite">30 listopada – 6 grudnia</p>
+        <button type="button" data-week-step="1" aria-label="Następny tydzień"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="module-list" data-example-week>
+        <details open>
+          <summary><time>Śr, 2 gru · 18:30</time><strong>Zebranie w tygodniu</strong></summary>
+          <dl><div><dt>Prowadzący</dt><dd>Piotr Nowak</dd></div><div><dt>Modlitwa początkowa</dt><dd>Adam Lis</dd></div><div><dt>Pieśń początkowa</dt><dd>32</dd></div></dl>
+        </details>
+        <details>
+          <summary><time>Nd, 6 gru · 10:00</time><strong>Zebranie weekendowe</strong></summary>
+          <dl><div><dt>Prowadzący</dt><dd>Marek Wójcik</dd></div><div><dt>Modlitwa początkowa</dt><dd>Paweł Gaj</dd></div><div><dt>Pieśń początkowa</dt><dd>54</dd></div></dl>
+        </details>
+      </div>
+      <p class="week-empty" hidden>Brak wpisów w tym tygodniu</p>
+    </main>
+    <main data-screen="ministry" hidden>
+      <h1>Zbiórki</h1>
+      <div class="week" role="group" aria-label="Wybór tygodnia">
+        <button type="button" data-week-step="-1" aria-label="Poprzedni tydzień"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <p class="range" aria-live="polite">30 listopada – 6 grudnia</p>
+        <button type="button" data-week-step="1" aria-label="Następny tydzień"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="module-list" data-example-week>
+        <h2>Środa, 2 grudnia</h2>
+        <div class="schedule-row"><time>16:30</time><div><strong>Sala Królestwa</strong><p>Prowadzący · Adam Lis</p></div></div>
+      </div>
+      <p class="week-empty" hidden>Brak wpisów w tym tygodniu</p>
+    </main>
+    <main data-screen="carts" hidden>
+      <h1>Wózki</h1>
+      <div class="week" role="group" aria-label="Wybór tygodnia">
+        <button type="button" data-week-step="-1" aria-label="Poprzedni tydzień"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <p class="range" aria-live="polite">30 listopada – 6 grudnia</p>
+        <button type="button" data-week-step="1" aria-label="Następny tydzień"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="module-list" data-example-week>
+        <h2>Sobota, 5 grudnia</h2>
+        <div class="schedule-row"><time>10:00</time><div><strong>Rynek</strong><p>Anna Lis · Marta Nowak</p></div></div>
+      </div>
+      <p class="week-empty" hidden>Brak wpisów w tym tygodniu</p>
+    </main>
+    <main data-screen="av" hidden>
+      <h1>Audio–wideo</h1>
+      <div class="week" role="group" aria-label="Wybór tygodnia">
+        <button type="button" data-week-step="-1" aria-label="Poprzedni tydzień"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <p class="range" aria-live="polite">30 listopada – 6 grudnia</p>
+        <button type="button" data-week-step="1" aria-label="Następny tydzień"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="module-list" data-example-week>
+        <h2>Środa, 2 grudnia</h2>
+        <p>18:15 · Sala Królestwa</p>
+        <dl><div><dt>Dźwięk</dt><dd>Paweł Gaj</dd></div></dl>
+      </div>
+      <p class="week-empty" hidden>Brak wpisów w tym tygodniu</p>
+    </main>
+    <main id="cp-settings" data-screen="settings" hidden>
+      <h1>Ustawienia</h1>
+      <div class="module-list">
+        <h2>Wygląd</h2>
+        <dl><div><dt>Kolor aplikacji</dt><dd>Turkusowy</dd></div><div><dt>Rozmiar tekstu</dt><dd>Domyślny</dd></div><div><dt>Format godziny</dt><dd>24-godzinny</dd></div></dl>
+      </div>
+    </main>
+    <footer>
+      <nav aria-label="Sekcje aplikacji">
+        <button type="button" data-target="home" aria-current="page"><i data-lucide="house" aria-hidden="true"></i>Plan dnia</button>
+        <button type="button" data-target="meetings"><i data-lucide="calendar-days" aria-hidden="true"></i>Zebrania</button>
+        <button type="button" data-target="ministry"><i data-lucide="map-pin" aria-hidden="true"></i>Zbiórki</button>
+        <button type="button" data-target="carts"><i data-lucide="clipboard-list" aria-hidden="true"></i>Wózki</button>
+        <button type="button" data-target="av"><i data-lucide="monitor" aria-hidden="true"></i>Audio–wideo</button>
+      </nav>
+    </footer>
+  </article>
+</div>
+<style>
+  #cp-home { padding: 14px 6px; }
+  #cp-home article {
+    color-scheme: light dark;
+    --surface: light-dark(#fff, #16181c);
+    --text: light-dark(#171c26, #f2f4fa);
+    --dim: light-dark(#535e70, #b8c0cf);
+    --line: light-dark(#dce1eb, #414653);
+    --day: light-dark(#f0f3f9, #262b35);
+    --brand: #1f8aad;
+    --blue: light-dark(#176982, #80cce5);
+    --selection: light-dark(#c9eaf4, #234958);
+    --selected-ink: light-dark(#164b5c, #d9f5ff);
+    color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    max-width: 476px; margin: auto; overflow: hidden; border-radius: 18px;
+    font: 15px/1.4 system-ui, sans-serif;
+  }
+  #cp-home header { display: flex; align-items: center; gap: 8px; padding: 8px 22px; font-weight: 650; background: var(--brand); color: #071d26; }
+  #cp-home main { min-height: 370px; box-sizing: border-box; padding: 22px clamp(10px, 4vw, 22px) 12px; }
+  #cp-home h1 { font-size: 35px; line-height: 1.08; letter-spacing: -.045em; margin: 0 0 3px; }
+  #cp-home p { margin: 0; color: var(--dim); }
+  #cp-home .week { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; margin-top: 12px; text-align: center; }
+  #cp-home .week button { display: grid; place-items: center; min-height: 44px; padding: 0; color: var(--blue); }
+  #cp-home .week-empty { margin-top: 22px; }
+  #cp-home .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 17px 0 22px; }
+  #cp-home button { position: relative; min-height: 64px; padding: 5px 0 9px; border: 0; border-radius: 5px; background: var(--day); color: var(--text); font: 650 18px/1.2 system-ui, sans-serif; }
+  #cp-home button small { display: block; font-size: 11px; font-weight: 500; margin-bottom: 3px; }
+  #cp-home button[aria-pressed="true"] { background: var(--selection); color: var(--selected-ink); }
+  #cp-home .dot { position: absolute; bottom: 5px; left: calc(50% - 2px); width: 4px; height: 4px; background: currentColor; border-radius: 50%; }
+  #cp-home .event { min-height: 186px; }
+  #cp-home .event-heading { display: flex; gap: 13px; align-items: flex-start; border-left: 3px solid var(--blue); padding: 3px 0 3px 9px; }
+  #cp-home .event-heading[hidden] { display: none; }
+  #cp-home time { color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #cp-home h2 { font-size: 17px; line-height: 1.3; margin: 0 0 3px; }
+  #cp-home .event-heading p { font-size: 13px; }
+  #cp-home dl { margin: 12px 0 0; }
+  #cp-home dl div { display: grid; grid-template-columns: 1fr auto; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+  #cp-home dt { color: var(--dim); }
+  #cp-home dd { font-weight: 650; margin: 0; text-align: right; }
+  #cp-home footer nav {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 8px 14px 12px; padding: 5px 6px; border-radius: 34px;
+    border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
+    background: color-mix(in srgb, var(--surface) 94%, var(--brand));
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  #cp-home header .settings { display: grid; place-items: center; margin-left: auto; padding: 0; min-height: 44px; width: 44px; background: transparent; color: inherit; }
+  #cp-home .module-list { margin-top: 22px; }
+  #cp-home details, #cp-home .schedule-row { border-top: 1px solid var(--line); padding: 10px 0; }
+  #cp-home summary { min-height: 44px; }
+  #cp-home summary time { font-size: 13px; }
+  #cp-home summary strong { display: block; padding-inline-start: 15px; }
+  #cp-home .schedule-row { display: grid; grid-template-columns: 53px 1fr; gap: 8px; margin-top: 9px; }
+  #cp-home .schedule-row p { font-size: 13px; }
+  #cp-home header .settings[aria-pressed="true"] { background: var(--selection); }
+  #cp-home [hidden] { display: none !important; }
+  #cp-home .other { margin-top: 4px; }
+  #cp-home .other > div { display: grid; grid-template-columns: 52px 1fr; padding: 8px 0; border-top: 1px solid var(--line); }
+  #cp-home .other small { grid-column: 2; color: var(--dim); }
+  #cp-home footer button {
+    display: grid; justify-items: center; align-content: center; gap: 3px;
+    min-height: 52px; border-radius: 28px; color: var(--dim);
+    font-size: 11px; font-weight: 600; text-align: center; background: transparent; padding: 4px 0;
+  }
+  #cp-home footer svg { width: 22px; height: 22px; }
+  #cp-home footer [aria-current] {
+    color: var(--blue);
+    background: color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('cp-home')
+  const settings = root.querySelector('.settings')
+  const screens = [...root.querySelectorAll('[data-screen]')]
+  const tabs = [...root.querySelectorAll('[data-target]')]
+  let activeScreen = 'home'
+  let previousScreen = 'home'
+  let selectedDay = '2'
+  let weekOffset = 0
+
+  function showScreen(screen) {
+    if (!screens.some(panel => panel.dataset.screen === screen)) return
+    if (screen === 'settings' && activeScreen !== 'settings') previousScreen = activeScreen
+    activeScreen = screen
+    screens.forEach(panel => { panel.hidden = panel.dataset.screen !== screen })
+    tabs.forEach(tab => {
+      if (tab.dataset.target === screen) tab.setAttribute('aria-current', 'page')
+      else tab.removeAttribute('aria-current')
+    })
+    settings.setAttribute('aria-pressed', String(screen === 'settings'))
+  }
+
+  function save() {
+    window.openai?.setWidgetState?.({ privateContent: { day: selectedDay, screen: activeScreen, weekOffset } })?.catch(() => {})
+  }
+
+  function navigate(screen) {
+    showScreen(screen)
+    save()
+  }
+
+  settings.addEventListener('click', () => navigate(activeScreen === 'settings' ? previousScreen : 'settings'))
+  tabs.forEach(tab => tab.addEventListener('click', () => navigate(tab.dataset.target)))
+  const other = [...root.querySelectorAll('.other')]
+  const days = [...root.querySelectorAll('[data-day]')]
+  const heading = root.querySelector('.event-heading')
+  const time = heading.querySelector('time')
+  const title = heading.querySelector('h2')
+  const assignments = root.querySelector('dl')
+  heading.before(...other)
+  const names = [...assignments.querySelectorAll('dd')]
+  const empty = root.querySelector('.empty')
+  const meetings = {
+    2: ['18:30', 'Zebranie w tygodniu', 'Piotr Nowak', 'Adam Lis', '32'],
+    6: ['10:00', 'Zebranie weekendowe', 'Marek Wójcik', 'Paweł Gaj', '54'],
+  }
+  function select(day) {
+    if (!days.some(button => button.dataset.day === day)) return
+    selectedDay = day
+    const meeting = weekOffset === 0 ? meetings[day] : undefined
+    other.forEach(group => { group.hidden = weekOffset !== 0 || group.dataset.date !== day })
+    days.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.day === day)))
+    heading.hidden = assignments.hidden = !meeting
+    empty.hidden = Boolean(meeting) || other.some(group => !group.hidden)
+    if (!meeting) return
+    time.textContent = meeting[0]
+    title.textContent = meeting[1]
+    names.forEach((name, index) => { name.textContent = meeting[index + 2] })
+  }
+  const ranges = [...root.querySelectorAll('.range')]
+  const sampleSchedules = [...root.querySelectorAll('[data-example-week]')]
+  const emptyWeeks = [...root.querySelectorAll('.week-empty')]
+  const dateFormat = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+
+  function showWeek(offset) {
+    if (!Number.isSafeInteger(offset) || Math.abs(offset) > 5200) return
+    weekOffset = offset
+    const dayAt = index => new Date(Date.UTC(2026, 10, 30 + offset * 7 + index))
+    const caption = dateFormat.formatRange(dayAt(0), dayAt(6))
+    ranges.forEach(range => { range.textContent = caption })
+    days.forEach((button, index) => {
+      const number = [...button.childNodes].find(node => node.nodeType === Node.TEXT_NODE)
+      number.textContent = String(dayAt(index).getUTCDate())
+      const dot = button.querySelector('.dot')
+      if (dot) dot.hidden = offset !== 0
+    })
+    sampleSchedules.forEach(schedule => { schedule.hidden = offset !== 0 })
+    emptyWeeks.forEach(message => { message.hidden = offset === 0 })
+    select(selectedDay)
+  }
+
+  root.querySelectorAll('[data-week-step]').forEach(button => button.addEventListener('click', () => {
+    showWeek(weekOffset + Number(button.dataset.weekStep))
+    save()
+  }))
+
+  function restore(state) {
+    showWeek(state?.privateContent?.weekOffset ?? 0)
+    select(state?.privateContent?.day)
+    showScreen(state?.privateContent?.screen)
+  }
+
+  restore(window.openai?.widgetState)
+  window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState))
+  days.forEach(button => button.addEventListener('click', () => {
+    const day = button.dataset.day
+    select(day)
+    save()
+  }))
+})()
+</script>

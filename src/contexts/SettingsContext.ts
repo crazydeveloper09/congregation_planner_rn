@@ -1,3 +1,7 @@
+import { Platform } from "react-native";
+import { isAxiosError } from "axios";
+import packageJson from "../../package.json";
+import type { AppearanceMode } from "../helpers/appearance";
 import createDataContext from "./createDataContext";
 import tmApi from "../api/territories";
 import { navigate } from "../RootNavigation";
@@ -11,6 +15,7 @@ const settingsTranslate = useLocaLization(settingsTranslations)
 
 interface ISettingsState {
   mainColor: string;
+  appearance: AppearanceMode;
   fontIncrement: number;
   format12h: boolean;
   isLoading: boolean;
@@ -21,6 +26,7 @@ interface ISettingsState {
 interface ISettingsContext {
   state: ISettingsState;
   changeMainColor: Function;
+  changeAppearance: (mode: AppearanceMode) => Promise<void>;
   loadColor: Function;
   incrementFont: Function;
   changeFormat: Function;
@@ -34,6 +40,8 @@ const settingsReducer = (
   action: { type: string; payload: any }
 ) => {
   switch (action.type) {
+    case "change_appearance":
+      return { ...state, appearance: action.payload };
     case "change_color": {
       return { ...state, mainColor: action.payload };
     }
@@ -65,6 +73,10 @@ const loadColor = (dispatch: Function) => {
       const mainColor = await storage.getItem("mainColor");
       const fontIncrement = await storage.getItem("fontIncrement");
       const is12hFormat = await storage.getItem("is12hFormat");
+      const appearance = await storage.getItem("appearance");
+      if (appearance === "light" || appearance === "dark" || appearance === "system") {
+        dispatch({ type: "change_appearance", payload: appearance });
+      }
 
       if (mainColor) {
         dispatch({ type: "change_color", payload: mainColor });
@@ -78,13 +90,19 @@ const loadColor = (dispatch: Function) => {
         dispatch({ type: "change_format", payload: is12hFormat === "true" });
       }
 
+    } catch {
+      // The initial settings remain available if storage cannot be read.
+    } finally {
       dispatch({ type: "set_loaded", payload: true });
-    } catch (err) {
-      dispatch({ type: "load_color" });
     }
   };
 };
 
+
+const changeAppearance = (dispatch: Function) => async (mode: AppearanceMode) => {
+  await storage.setItem("appearance", mode);
+  dispatch({ type: "change_appearance", payload: mode });
+};
 
 const changeMainColor = (dispatch: Function) => {
   return async (newColor: string) => {
@@ -110,62 +128,34 @@ const changeFormat = (dispatch: Function) => {
   };
 };
 
-const shareIdea = (dispatch: Function) => {
-  return async (name: string, shortDescription: string, detailedDescription: string, contactEmail: string) => {
+const contributionAction = (path: string, fields: string[], successKey: string) => (dispatch: Function) => {
+  return async (...values: string[]) => {
+    dispatch({ type: "turn_on_loading" });
     try {
-        dispatch({ type: 'turn_on_loading' })
-        const response = await tmApi.post(`/share-idea`, {name, shortDescription, detailedDescription, contactEmail});
-        navigate('Settings');
-        dispatch({ type: 'turn_off_loading' })
-        showMessage({
-          message: settingsTranslate.t("successFeedbackLabel"),
-          type: 'success',
-      })
-    } catch(err) {
-        dispatch({ type: 'add_error', payload: (err as AxiosError).message })
+      const details = Object.fromEntries(fields.map((field, index) => [field, values[index]]));
+      const platform = ["ios", "android", "web"].includes(Platform.OS) ? Platform.OS : "other";
+      await tmApi.post(path, { ...details, version: packageJson.version, platform });
+      dispatch({ type: "turn_off_loading" });
+      navigate("Settings");
+      showMessage({ message: settingsTranslate.t(successKey), type: "success" });
+    } catch (error) {
+      const responseMessage = isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined;
+      const message = responseMessage || settingsTranslate.t("contributionFailed") || "Could not send the report. Try again.";
+      dispatch({ type: "add_error", payload: message });
+      showMessage({ message, type: "danger" });
     }
-}
-}
+  };
+};
 
-const raiseIssue = (dispatch: Function) => {
-  return async (name: string, shortDescription: string, detailedDescription: string, contactEmail: string) => {
-    try {
-        dispatch({ type: 'turn_on_loading' })
-        const response = await tmApi.post(`/raise-issue`, {name, shortDescription, detailedDescription, contactEmail});
-        navigate('Settings');
-        dispatch({ type: 'turn_off_loading' })
-        showMessage({
-          message: settingsTranslate.t("successRaiseIssueLabel"),
-          type: 'success',
-      })
-    } catch(err) {
-        dispatch({ type: 'add_error', payload: (err as AxiosError).message })
-    }
-}
-}
-
-const helpInTranslation = (dispatch: Function) => {
-  return async (name: string, primaryLanguage: string, toLanguage: string, contactEmail: string) => {
-    try {
-        dispatch({ type: 'turn_on_loading' })
-        const response = await tmApi.post(`/translate`, {name, primaryLanguage, toLanguage, contactEmail});
-        navigate('Settings');
-        dispatch({ type: 'turn_off_loading' })
-        showMessage({
-          message: settingsTranslate.t("successTranslateLabel"),
-          type: 'success',
-      })
-    } catch(err) {
-        dispatch({ type: 'add_error', payload: (err as AxiosError).message })
-    }
-}
-}
+const shareIdea = contributionAction("/share-idea", ["name", "shortDescription", "detailedDescription", "contactEmail"], "successFeedbackLabel");
+const raiseIssue = contributionAction("/raise-issue", ["name", "shortDescription", "detailedDescription", "contactEmail"], "successRaiseIssueLabel");
+const helpInTranslation = contributionAction("/translate", ["name", "primaryLanguage", "toLanguage", "contactEmail"], "successTranslateLabel");
 
 export const { Context, Provider } = createDataContext<
   ISettingsState,
   ISettingsContext
 >(
   settingsReducer,
-  { changeMainColor, changeFormat, loadColor, incrementFont, shareIdea, raiseIssue, helpInTranslation },
-  { mainColor: "#1f8aad", fontIncrement: 0, format12h: false, isLoading: false, errMessage: '', loaded: false }
+  { changeAppearance, changeMainColor, changeFormat, loadColor, incrementFont, shareIdea, raiseIssue, helpInTranslation },
+  { mainColor: "#1f8aad", appearance: "system", fontIncrement: 0, format12h: false, isLoading: false, errMessage: '', loaded: false }
 );

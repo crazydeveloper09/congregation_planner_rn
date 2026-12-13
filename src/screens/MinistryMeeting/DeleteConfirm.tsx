@@ -1,6 +1,8 @@
+import { ministryPlaceLabel } from "../../i18n/scheduleLabels";
 import { NavigationProp } from "@react-navigation/native";
 import React, { useContext } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { Context as MinistryMeetingContext } from "../../contexts/MinistryMeetingContext";
 import ButtonC from "../../commonComponents/Button";
 import { IMinistryMeeting } from "../../contexts/interfaces";
@@ -35,7 +37,7 @@ const MinistryMeetingDeleteConfirmScreen: React.FC<MinistryMeetingDeleteConfirmS
                     <IconDescriptionValue 
                         iconName={route.params.meeting?.defaultPlace === "Zoom" ? "video-box" : "home"}
                         description={ministryMeetingTranslate.t("placeLabel")}
-                        value={route.params.meeting?.place || route.params.meeting?.defaultPlace}
+                        value={route.params.meeting?.place || ministryPlaceLabel(route.params.meeting?.defaultPlace)}
                     />
                     <IconDescriptionValue 
                         iconName="account-tie"

@@ -1,6 +1,8 @@
+import { usePalette } from "../../../helpers/appearance";
 import { NavigationProp } from "@react-navigation/native";
 import React, { useContext } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { ScrollView } from "react-native-gesture-handler";
 import { IMeeting, IMeetingAssignment } from "../../../contexts/interfaces";
 import { Context as MeetingContext } from "../../../contexts/MeetingContext";
@@ -25,8 +27,9 @@ interface MeetingAssignmentDeleteConfirmScreenProps {
 
 const MeetingAssignmentDeleteConfirmScreen: React.FC<MeetingAssignmentDeleteConfirmScreenProps> = ({ navigation, route }) => {
     const { state, deleteAssignment } = useContext(MeetingContext)
+    const { dark } = usePalette();
     const settingsContext = useContext(SettingsContext);
-    const { icon, fontColor } = chooseFontColorAndIcon(route.params.assignment.type, settingsContext.state.fontIncrement);
+    const { icon, fontColor, backgroundColor, foregroundColor } = chooseFontColorAndIcon(route.params.assignment.type, settingsContext.state.fontIncrement, dark);
     const meetingAssignmentsTranslate = useLocaLization(meetingAssignmentTranslations);
     const mainTranslate = useLocaLization(mainTranslations);
     
@@ -36,7 +39,7 @@ const MeetingAssignmentDeleteConfirmScreen: React.FC<MeetingAssignmentDeleteConf
             <ListItem containerStyle={{ backgroundColor: 'rgba(0, 0, 0, 0.0)' }}>
             
                 <View>
-                    <Text style={[{ backgroundColor: fontColor, fontSize: 21 + settingsContext.state.fontIncrement }, styles.title]}>
+                    <Text style={[styles.title, { backgroundColor, color: foregroundColor, fontSize: 21 + settingsContext.state.fontIncrement }]}>
                         {icon}
                         <Text>{meetingAssignmentsTranslate.t(route.params.assignment.type)}</Text>
                     </Text>

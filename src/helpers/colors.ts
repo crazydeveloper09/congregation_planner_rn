@@ -1,4 +1,5 @@
-import { DefaultTheme, MD3LightTheme } from 'react-native-paper';
+import { accentTint, darkPalette, readableAccent } from "./appearance";
+import { DefaultTheme, MD3DarkTheme } from 'react-native-paper';
 import tinycolor from 'tinycolor2';
 
 export function hexToRGB(hex: string, alpha: number) {
@@ -13,7 +14,39 @@ export function hexToRGB(hex: string, alpha: number) {
     }
 }
 
-export const buildTheme = (mainColor: string) => {
+export const buildTheme = (mainColor: string, dark = false) => {
+  if (dark) {
+    const primary = readableAccent(mainColor);
+    return {
+      ...MD3DarkTheme,
+      colors: {
+        ...MD3DarkTheme.colors,
+        primary,
+        onPrimary: darkPalette.background,
+        secondary: primary,
+        secondaryContainer: accentTint(primary, darkPalette.surface, 18),
+        onSecondaryContainer: darkPalette.text,
+        background: darkPalette.background,
+        surface: darkPalette.surface,
+        surfaceVariant: darkPalette.field,
+        onSurface: darkPalette.text,
+        onBackground: darkPalette.text,
+        onSurfaceVariant: darkPalette.muted,
+        outline: darkPalette.border,
+        outlineVariant: darkPalette.border,
+        error: darkPalette.danger,
+        elevation: {
+          ...MD3DarkTheme.colors.elevation,
+          level1: darkPalette.surface,
+          level2: darkPalette.field,
+          level3: darkPalette.field,
+          level4: darkPalette.field,
+          level5: darkPalette.field,
+        },
+      },
+    };
+  }
+
   const base = tinycolor(mainColor);
   const brightness = base.getBrightness();
   const isDark = brightness < 70;

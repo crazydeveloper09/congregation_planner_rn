@@ -1,22 +1,50 @@
-const chalk = require('chalk')
-const { readFile, writeFile, copyFile } = require('fs').promises
+const { readFile, writeFile } = require('node:fs/promises')
+const { dirname, join } = require('node:path')
 
-console.log(chalk.green('here'))
+async function installMapsWebStub() {
+  const packagePath = require.resolve('react-native-maps/package.json')
+  const pkg = JSON.parse(await readFile(packagePath, 'utf8'))
+  const nativeEntry = pkg['react-native'] ?? pkg.main
+  const webEntry = nativeEntry.replace(/\.[cm]?[jt]sx?$/, '') + '.web.js'
 
-function log(...args) {
-  console.log(chalk.yellow('[react-native-maps]'), ...args)
+  await writeFile(join(dirname(packagePath), webEntry), 'module.exports = {}\n')
+  pkg['react-native'] = nativeEntry
+  pkg.main = webEntry
+  await writeFile(packagePath, JSON.stringify(pkg, null, 2) + '\n')
 }
 
-reactNativeMaps = async function() {
-  log('📦 Creating web compatibility of react-native-maps using an empty module loaded on web builds')
-  const modulePath = 'node_modules/react-native-maps'
-  await writeFile(`${modulePath}/lib/index.web.js`, 'module.exports = {}', 'utf-8')
-  await copyFile(`${modulePath}/lib/index.d.ts`, `${modulePath}/lib/index.web.d.ts`)
-  const pkg = JSON.parse(await readFile(`${modulePath}/package.json`))
-  pkg['react-native'] = 'lib/index.js'
-  pkg['main'] = 'lib/index.web.js'
-  await writeFile(`${modulePath}/package.json`, JSON.stringify(pkg, null, 2), 'utf-8')
-  log('✅ script ran successfully')
+// Stack 6 only used these handles to tell the removed interaction scheduler
+// that a transition was running. Animation and gesture callbacks stay intact.
+async function patchStackTransitions() {
+  const packagePath = require.resolve('@react-navigation/stack/package.json')
+  const { version } = JSON.parse(await readFile(packagePath, 'utf8'))
+  if (!version.startsWith('6.')) return
+
+  for (const file of ['src/views/Stack/Card.tsx', 'lib/module/views/Stack/Card.js', 'lib/commonjs/views/Stack/Card.js']) {
+    const path = join(dirname(packagePath), file)
+    const original = await readFile(path, 'utf8')
+    if (!original.includes('InteractionManager')) continue
+
+    const patched = original
+      .replace(/^  InteractionManager,\r?\n/m, '')
+      .replace('InteractionManager, ', '')
+      .replace(/^  private interactionHandle:.*\r?\n/m, '')
+      .replace(/^  (?:private )?handle(?:Start|End)Interaction = \(\) => \{[\s\S]*?^  \};\r?\n/gm, '')
+      .replace(/^ +this\.handle(?:Start|End)Interaction\(\);\r?\n/gm, '')
+
+    if (/InteractionManager|interactionHandle|handle(?:Start|End)Interaction/.test(patched)) {
+      throw new Error(`Unexpected React Navigation Stack ${version} transition implementation in ${file}`)
+    }
+    await writeFile(path, patched)
+  }
 }
 
-reactNativeMaps()
+async function postinstall() {
+  await installMapsWebStub()
+  await patchStackTransitions()
+}
+
+postinstall().catch(error => {
+  console.error('[postinstall]', error)
+  process.exitCode = 1
+})

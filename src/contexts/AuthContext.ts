@@ -1,3 +1,4 @@
+import type { ScheduleRule } from "../api/monthlyPlan";
 import createDataContext from "./createDataContext";
 import tmApi from "../api/territories";
 import { AxiosError } from "axios";
@@ -7,7 +8,7 @@ import { showMessage } from "react-native-flash-message";
 import { AffixAdornment } from "react-native-paper/lib/typescript/components/TextInput/Adornment/TextInputAffix";
 import useLocaLization from "../hooks/useLocalization";
 import { authTranslations } from "../screens/Congregation/translations";
-import * as Localization from 'expo-localization';
+import { appLanguage } from "../i18n/languages";
 import { storage } from "../helpers/storage";
 
 const authTranslate = useLocaLization(authTranslations);
@@ -22,6 +23,7 @@ export interface IAuth {
   activities?: IActivity[],
   preacherID?: string,
   whoIsLoggedIn?: string,
+  registrationStep?: 3 | 4;
 }
 
 export interface IAuthContext {
@@ -37,6 +39,8 @@ export interface IAuthContext {
   askAccess: Function;
   registerCongregation: Function;
   verifyNewUser: Function;
+  advanceRegistration: () => Promise<void>;
+  finishRegistration: () => Promise<void>;
   resendVerificationCode: Function;
 }
 
@@ -54,9 +58,11 @@ const authReducer = (state: IAuth, action: { type: string; payload: any }) => {
     case 'add_success': 
         return { ...state, successMessage: action.payload.message, errMessage: '', userID: action.payload.userID, isLoading: false }
     case 'signin': 
-        return { ...state, errMessage: '', userID: action.payload.userID, successMessage: action.payload.message, token: action.payload.token, isLoading: false, preacherID: action.payload?.preacherID, whoIsLoggedIn: action.payload?.whoIsLoggedIn}
+        return { ...state, errMessage: '', userID: action.payload.userID, successMessage: action.payload.message, token: action.payload.token, isLoading: false, preacherID: action.payload?.preacherID, whoIsLoggedIn: action.payload?.whoIsLoggedIn, registrationStep: action.payload.registrationStep}
+    case 'registration_step':
+        return { ...state, registrationStep: action.payload };
     case 'signout': 
-        return {...state, token: '', userID: '', successMessage: ''}
+        return {...state, token: '', userID: '', successMessage: '', registrationStep: undefined}
     case 'add_cong_info': 
       return {...state, isLoading: false, congregation: action.payload, errMessage: '', successMessage: state.successMessage}
     case 'add_cong_activities': 
@@ -78,7 +84,7 @@ const signIn = (dispatch: Function) => {
   return async (body: ISignIn) => {
     try {
       dispatch({ type: 'turn_on_loading' })
-      const locale = Localization.getLocales()[0].languageCode!;
+      const locale = appLanguage();
       const response = await tmApi.post(`/login?app=Congregation Planner&locale=${locale}`, body);
       if(response.data === 'Zła nazwa użytkownika lub hasło'){
         dispatch({ type: 'add_error', payload: response.data })
@@ -127,16 +133,25 @@ const logInPreacher = (dispatch: Function) => {
   };
 }
 
+async function storedRegistrationStep(congregationID?: string | null) {
+    if (!congregationID) return undefined;
+    const step = await storage.getItem(`registrationStep:${congregationID}`);
+    return step === "3" ? 3 : step === "4" ? 4 : undefined;
+}
+
 const verifyUser = (dispatch: Function) => {
     return async(body: ITwoFactor) => {
         try {
           dispatch({ type: 'turn_on_loading' })
-          const locale = Localization.getLocales()[0].languageCode!;
+          const locale = appLanguage();
             const response = await tmApi.post(`/congregations/${body?.userID}/two-factor?app=Congregation Planner&locale=${locale}`, body);
             await storage.setItem('token', response.data.token, "session");
             await storage.setItem('whoIsLoggedIn', 'admin')
-            dispatch({ type: 'signin', payload: { token: response.data.token, message: response.data?.message, whoIsLoggedIn: 'admin' } });
-            mainNavNavigate('Meetings')
+            const registrationStep = await storedRegistrationStep(body.userID);
+            dispatch({ type: 'signin', payload: {
+              token: response.data.token, message: response.data?.message, whoIsLoggedIn: 'admin', userID: body.userID, registrationStep,
+            } });
+            if (!registrationStep) mainNavNavigate('Meetings');
         } catch (err) {
             dispatch({ type: 'add_error', payload: (err as AxiosError).message })
         }
@@ -147,28 +162,46 @@ const verifyNewUser = (dispatch: Function) => {
     return async(body: ITwoFactor) => {
         try {
           dispatch({ type: 'turn_on_loading' })
-          const locale = Localization.getLocales()[0].languageCode!;
+          const locale = appLanguage();
             const response = await tmApi.post(`/congregations/${body?.userID}/verification?app=Congregation Planner&locale=${locale}`, body);
+            if (typeof response.data?.token !== "string") {
+                dispatch({ type: 'add_error', payload: typeof response.data === "string" ? response.data : authTranslate.t("codePlaceholder") });
+                return;
+            }
+            await storage.setItem('congregationID', body.userID);
+            await storage.setItem(`registrationStep:${body.userID}`, "3");
             await storage.setItem('token', response.data.token, "session");
-            await storage.setItem('whoIsLoggedIn', 'admin')
-            dispatch({ type: 'signin', payload: { token: response.data.token, message: response.data?.message, whoIsLoggedIn: 'admin' } });
-            mainNavNavigate('Meetings')
-            showMessage({
-              message: authTranslate.t("successfulRegisterMessage"),
-              type: "success"
-            })
+            await storage.setItem('whoIsLoggedIn', 'admin');
+            dispatch({ type: 'signin', payload: {
+              token: response.data.token, userID: body.userID, message: "", whoIsLoggedIn: 'admin', registrationStep: 3,
+            } });
         } catch (err) {
-            dispatch({ type: 'add_error', payload: (err as AxiosError).message })
+            const error = err as AxiosError<{ message?: string }>;
+            dispatch({ type: 'add_error', payload: error.response?.data?.message || error.message });
         }
     }
 }
 
+const advanceRegistration = (dispatch: Function) => async () => {
+    const id = await storage.getItem("congregationID");
+    if (!id) throw new Error("Missing congregation ID.");
+    await storage.setItem(`registrationStep:${id}`, "4");
+    dispatch({ type: "registration_step", payload: 4 });
+};
+
+const finishRegistration = (dispatch: Function) => async () => {
+    const id = await storage.getItem("congregationID");
+    if (id) await storage.removeItem(`registrationStep:${id}`);
+    dispatch({ type: "registration_step", payload: undefined });
+    showMessage({ message: authTranslate.t("successfulRegisterMessage"), type: "success" });
+};
+
 const registerCongregation = (dispatch: Function) => {
-  return async(username: string, mainAdminEmail: string, secondAdminEmail: string, password: string) => {
+  return async(username: string, mainAdminEmail: string, secondAdminEmail: string, password: string, scheduleRules: ScheduleRule[] = []) => {
     try {
           dispatch({ type: 'turn_on_loading' })
-          const locale = Localization.getLocales()[0].languageCode!;
-            const response = await tmApi.post(`/congregations?app=Congregation Planner&locale=${locale}`, {username, mainAdminEmail, secondAdminEmail, password});
+          const locale = appLanguage();
+            const response = await tmApi.post(`/congregations?app=Congregation Planner&locale=${locale}`, {username, mainAdminEmail, secondAdminEmail, password, scheduleRules});
             await storage.setItem('congregationID', response.data.userID)
             dispatch({ type: 'add_success', payload: {message: authTranslate.t("emailVerificationMessage"), userID: response.data.userID} })
             navigate("Verification");
@@ -188,7 +221,9 @@ const tryLocalSignIn = (dispatch: Function) => {
     const preacherID = await storage.getItem('preacherID')
     const whoIsLoggedIn = await storage.getItem('whoIsLoggedIn')
     const userID = await storage.getItem("congregationID")
-    dispatch({ type: 'signin', payload: { token: token, successMessage: 'Automatycznie zalogowano do aplikacji', preacherID, whoIsLoggedIn, userID } })
+    const registrationStep = token && whoIsLoggedIn === "admin" ? await storedRegistrationStep(userID) : undefined;
+    if (!token) return;
+    dispatch({ type: 'signin', payload: { token: token, successMessage: 'Automatycznie zalogowano do aplikacji', preacherID, whoIsLoggedIn, userID, registrationStep } })
     showMessage({
       message: authTranslate.t("automaticLoginMessage"),
       type: 'success'
@@ -271,6 +306,6 @@ const askAccess = (dispatch: Function) => {
 
 export const { Context, Provider } = createDataContext<IAuth, IAuthContext>(
   authReducer,
-  { signIn, signOut, verifyUser, tryLocalSignIn, loadCongregationActivities, editCongregation, loadCongregationInfo, logInPreacher, askAccess, verifyNewUser, registerCongregation },
+  { signIn, signOut, verifyUser, tryLocalSignIn, loadCongregationActivities, editCongregation, loadCongregationInfo, logInPreacher, askAccess, verifyNewUser, registerCongregation, advanceRegistration, finishRegistration },
   { token: "", errMessage: "", successMessage: "" }
 );

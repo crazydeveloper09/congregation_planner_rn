@@ -1,5 +1,9 @@
 export const cartScheduleTranslations = {
     pl: {
+        formDate: "Data",
+        formDateAndPlace: "Termin i miejsce",
+        formHours: "Godziny dyżuru",
+        formLocation: "Lokalizacja wózka",
         sectionText: "Wózek",
         navText: "Wózek",
         freeSpot: "Wolne miejsce",
@@ -40,17 +44,21 @@ export const cartScheduleTranslations = {
         successfullyAssignedMessage: "Poprawnie przydzielano głosicieli do wózka"
     },
     en: {
+        formDate: "Date",
+        formDateAndPlace: "Date and location",
+        formHours: "Shift hours",
+        formLocation: "Cart location",
         sectionText: "Cart schedule",
         navText: "Cart",
         freeSpot: "Free spot",
-        choosePreacher1Label: "Choose preacher nr 1 to hour %{timeDescription}",
+        choosePreacher1Label: "Choose publisher 1 for %{timeDescription}",
         choosePreacher1Placeholder: "Choose preacher nr 1",
         isOtherPreacher1SwitchText: "Will on spot nr 1 be preacher from another cong?",
         isOtherPreacher2SwitchText: "Will on spot nr 2 be preacher from another cong?",
         otherPreacher1Label: "Spot nr 1 - preacher from another cong",
         otherPreacher2Label: "Spot nr 2 - preacher from another cong",
         otherPreacherPlaceholder: "Write name and surname of preacher from another cong",
-        choosePreacher2Label: "Choose preacher nr 2 na godzinę %{timeDescription}",
+        choosePreacher2Label: "Choose publisher 2 for %{timeDescription}",
         choosePreacher2Placeholder: "Choose preacher nr 2",
         assignPreacherButtonText: "Assign preachers",
         deleteConfirmText: "Are you sure to delete cart day %{date} in place %{place}?",

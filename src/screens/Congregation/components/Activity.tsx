@@ -1,6 +1,8 @@
+import { usePalette } from "../../../helpers/appearance";
 import React, { useContext } from "react";
 import { IActivity } from "../../../contexts/interfaces";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { isTablet } from "../../../helpers/devices";
 import { Context as SettingsContext } from "../../../contexts/SettingsContext";
 
@@ -9,9 +11,10 @@ interface ActivityProps {
 }
 
 const Activity: React.FC<ActivityProps> = ({ activity }) => {
+    const palette = usePalette();
     const settingsContext = useContext(SettingsContext);
     return (
-        <View style={[styles.container, { backgroundColor: '#f6edd9' }]}>
+        <View style={[styles.container, { backgroundColor: palette.dark ? palette.field : '#f6edd9' }]}>
             
             <Text style={[styles.text, { fontSize: 16 + settingsContext.state.fontIncrement }]}>
                 <Text>Data i czas: </Text>

@@ -1,3 +1,4 @@
+import { appLanguage } from "../../../i18n/languages";
 import { IMeeting } from "../../../contexts/interfaces";
 import { groupBy } from "../../../helpers/arrays";
 import useLocaLization from "../../../hooks/useLocalization";
@@ -74,7 +75,7 @@ export function buildMeetingsPDF(meetings: IMeeting[], type: string, month: stri
 
     return `
       <div class="meeting" style="margin-bottom: 80px;">
-        <h3 style="font-size: 18px;">${new Date(meeting.date).toLocaleString('pl-PL', {
+        <h3 style="font-size: 18px;">${new Date(meeting.date).toLocaleString(appLanguage(), {
           year: 'numeric', month: '2-digit', day: '2-digit',
           hour: '2-digit', minute: '2-digit', hour12: false
         })}</h3>
@@ -84,12 +85,12 @@ export function buildMeetingsPDF(meetings: IMeeting[], type: string, month: stri
         <div class="info">${meetingTranslate.t('prayerLabel')}: <strong>${meeting.beginPrayer?.name || ''}</strong></div>
         <div class="assignments">
           ${Object.keys(assignmentsByType).map(type => {
-            const color = chooseFontColorAndIcon(type).fontColor;
-            const songs = (type === assignmentsTranslate.t('watchtowerStudy') || type === assignmentsTranslate.t('livingAsChristians')) ? `
+            const { fontColor, backgroundColor, foregroundColor } = chooseFontColorAndIcon(type);
+            const songs = (type === "watchtowerStudy" || type === "livingAsChristians") ? `
               <div class="info">${meetingTranslate.t('songLabel')}: <strong>${meeting.midSong}</strong></div>
             ` : '';
             const assignmentItems = assignmentsByType[type].map(a => `
-              <p class="assignment_topic" style="color: ${color};">${a.topic || a.defaultTopic}</p>
+              <p class="assignment_topic" style="color: ${fontColor};">${a.topic || a.defaultTopic}</p>
               <div class="info"><strong>${a.participant?.name || a.otherParticipant}</strong></div>
               ${a.reader ? `<div class="info">${assignmentsTranslate.t('readerLabel')}: <strong>${a.reader?.name}</strong></div>` : ''}
                ${a.helper ? `<div class="info">${assignmentsTranslate.t('helperLabel')}: <strong>${a.helper?.name}</strong></div>` : ''}
@@ -97,7 +98,7 @@ export function buildMeetingsPDF(meetings: IMeeting[], type: string, month: stri
             return `
               <div class="assignment">
                 ${songs}
-                <div class="assignment_type" style="background: ${color};">${assignmentsTranslate.t(type)}</div>
+                <div class="assignment_type" style="background: ${backgroundColor}; color: ${foregroundColor};">${assignmentsTranslate.t(type)}</div>
                 ${assignmentItems}
               </div>
             `;

@@ -1,3 +1,4 @@
+import OpenSettings from "../commonComponents/OpenSettings";
 import { createStackNavigator } from "@react-navigation/stack";
 import React, { useContext } from "react";
 import AudioVideoIndexScreen from "../screens/AudioVideo/Index";
@@ -20,7 +21,7 @@ const AudioVideoNavigator: React.FC = () => {
     const attendantTranslate = useLocaLization(attendantTranslations);
     const settingsContext = useContext(SettingsContext);
     return (
-        <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: settingsContext.state.mainColor }, headerTitleStyle: headerStyles.title, headerTintColor: 'white' }}>
+        <Stack.Navigator screenOptions={{ headerRight: () => <OpenSettings />, headerStyle: { backgroundColor: settingsContext.state.mainColor }, headerTitleStyle: headerStyles.title, headerTintColor: 'white' }}>
             <Stack.Screen 
                 name="Audio Index" 
                 component={AudioVideoIndexScreen} 

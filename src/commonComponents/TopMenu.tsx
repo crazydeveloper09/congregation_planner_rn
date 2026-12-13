@@ -1,61 +1,53 @@
-import { Divider } from "@rneui/base";
-import React, { useContext } from "react";
-import { FlatList, TouchableOpacity, StyleSheet, Text } from "react-native";
+import { accentTint, usePalette } from "../helpers/appearance";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useContext } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Text from "./ThemedText";
 import { Context as SettingsContext } from "../contexts/SettingsContext";
-import useLocaLization from "../hooks/useLocalization";
-import { mainTranslations } from "../../localization";
+import tinycolor from "tinycolor2";
 
-interface TopMenuProps {
+type Icon = keyof typeof MaterialCommunityIcons.glyphMap;
+const filterIcons = ["format-list-bulleted", "account-check-outline"] as const;
+
+export default function TopMenu({ state, data, updateState, icons = filterIcons, alignToContent = false }: {
   state: string;
   data: string[];
-  updateState: Function;
-}
-
-const TopMenu: React.FC<TopMenuProps> = ({ state, data, updateState }) => {
-  const settingsContext = useContext(SettingsContext);
-  const mainTranslate = useLocaLization(mainTranslations)
+  updateState: (item: string) => void;
+  icons?: readonly Icon[];
+  alignToContent?: boolean;
+}) {
+  const palette = usePalette();
+  const { state: { mainColor, fontIncrement } } = useContext(SettingsContext);
+  const selectedColor = palette.dark ? palette.accent : tinycolor.mix(mainColor, "#142533", 55).toHexString();
+  const selectedBackground = accentTint(palette.dark ? palette.accent : mainColor, palette.surface, 23);
+  const trackColor = accentTint(palette.dark ? palette.accent : mainColor, palette.surface, 6);
+  if (!data.length) return null;
 
   return (
-    <><FlatList
-      data={data}
-      keyExtractor={(item) => item}
-      renderItem={({ item, index }) => (
-        <>
-          <TouchableOpacity onPress={() => updateState(item)} style={{ marginRight: 10 }}>
-            {state === item ? (
-              <Text style={[styles.activeItem, { color: settingsContext.state.mainColor, fontSize: 18 + settingsContext.state.fontIncrement }]}>{item}</Text>
-            ) : (
-              <Text style={[styles.item, { fontSize: 18 + settingsContext.state.fontIncrement }]}>{item}</Text>
-            )}
-          </TouchableOpacity>
-          {index !== data.length - 1 && <Divider orientation="vertical" color="black" />}
-
-        </>
-
-      )}
-      contentContainerStyle={styles.container}
-      horizontal
-      centerContent={true} /><Divider orientation="horizontal" color="#8a8a8a" /></>
+    <View style={[styles.bar, alignToContent && styles.aligned]}>
+      <View style={[styles.track, { backgroundColor: trackColor }]}>
+        {data.map((item, index) => {
+          const selected = state === item;
+          const color = selected ? selectedColor : palette.muted;
+          const icon = icons[index];
+          return (
+            <Pressable key={item} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => updateState(item)}
+              style={({ pressed }) => [styles.item, selected && { backgroundColor: selectedBackground }, pressed && styles.pressed]}>
+              {icon && <MaterialCommunityIcons name={icon} color={color} size={19} />}
+              <Text style={[styles.label, { fontSize: 13 + fontIncrement, color }]}>{item}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-    container: {
-        flexGrow: 1,
-        justifyContent: "center",
-        gap: 10,
-        backgroundColor: "white",
-        paddingHorizontal: 10,
-        paddingVertical: 13
-    },
-    item: {
-        fontFamily: "MontserratRegular",
-        fontSize: 18,
-    },
-    activeItem: { 
-        fontFamily: 'MontserratSemiBold', 
-        fontSize: 18
-    }
-})
-
-export default TopMenu;
+  bar: { width: "100%", maxWidth: 520, alignSelf: "center", paddingHorizontal: 16, marginVertical: 5 },
+  aligned: { maxWidth: "100%", paddingHorizontal: 0 },
+  track: { flexDirection: "row", padding: 4, gap: 4, borderRadius: 16 },
+  item: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, padding: 6, borderRadius: 12 },
+  label: { flexShrink: 1, textAlign: "center", fontFamily: "InterSemiBold" },
+  pressed: { opacity: 0.75 },
+});

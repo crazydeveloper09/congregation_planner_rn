@@ -1,6 +1,8 @@
 
 export const settingsTranslations = {
     pl: {
+        contributionDataInfo: "Zgłoszenie i dane kontaktowe zostaną zapisane w ClickUp, żeby można było odpowiedzieć.",
+        contributionFailed: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
         sectionLabel: "Ustawienia",
         policyLabel: "Polityka prywatności i RODO",
         versionLabel: "Wersja",
@@ -29,6 +31,8 @@ export const settingsTranslations = {
         donateLabel: "Złóż datek",
     },
     en: {
+        contributionDataInfo: "Your report and contact details are stored in ClickUp so we can reply.",
+        contributionFailed: "Could not send the report. Try again.",
         sectionLabel: "Settings",
         '12hFormat': "12h format",
         chooseColor: "Choose application main color",

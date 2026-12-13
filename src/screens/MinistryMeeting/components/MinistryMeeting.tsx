@@ -1,3 +1,9 @@
+import { usePalette } from "../../../helpers/appearance";
+import { ministryPlaceKey, ministryPlaceLabel } from "../../../i18n/scheduleLabels";
+import { appLanguage } from "../../../i18n/languages";
+import { scheduleIcons } from "../../../helpers/scheduleIcons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useScheduleCardStyles } from "../../../commonComponents/scheduleCardStyles";
 import React, { useContext, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { IMinistryMeeting } from "../../../contexts/interfaces";
@@ -9,7 +15,6 @@ import { addMinistryMeetingAssignmentToCalendar } from "../helpers/calendar";
 import IconDescriptionValue from "../../../commonComponents/IconDescriptionValue";
 import IconLink from "../../../commonComponents/IconLink";
 import IconContainer from "../../../commonComponents/IconContainer";
-import { Divider } from "@rneui/base";
 import useLocaLization from "../../../hooks/useLocalization";
 import { ministryMeetingsTranslations } from "../translations";
 import { mainTranslations } from "../../../../localization";
@@ -27,6 +32,8 @@ const MinistryMeeting: React.FC<MinistryMeetingProps> = ({
     new Date(meeting.date).toLocaleDateString("pl-PL") ===
       new Date().toLocaleDateString("pl-PL")
   );
+  const scheduleCardStyles = useScheduleCardStyles();
+  const palette = usePalette();
   const { state } = useContext(PreachersContext);
   const authContext = useContext(AuthContext);
   const settingsContext = useContext(SettingsContext);
@@ -34,7 +41,7 @@ const MinistryMeeting: React.FC<MinistryMeetingProps> = ({
     ministryMeetingsTranslations
   );
   const mainTranslate = useLocaLization(mainTranslations);
-  const dateToDisplay = new Date(meeting?.date).toLocaleString("pl-PL", {
+  const dateToDisplay = new Date(meeting?.date).toLocaleString(appLanguage(), {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
@@ -44,24 +51,22 @@ const MinistryMeeting: React.FC<MinistryMeetingProps> = ({
   });
 
   return (
-    <View>
+    <View style={[scheduleCardStyles.card, scheduleCardStyles.listCard]}>
       <ListItem.Accordion
-        containerStyle={{
-          backgroundColor: "rgba(0, 0, 0, 0.0)",
-          paddingHorizontal: 0,
-        }}
+        containerStyle={[scheduleCardStyles.header, { borderLeftColor: settingsContext.state.mainColor }]}
         content={
           <>
-            <ListItem.Content>
+                <MaterialCommunityIcons name={scheduleIcons.ministry} size={22} color={palette.dark ? palette.accent : settingsContext.state.mainColor} />
+                <ListItem.Content>
               <ListItem.Title
                 style={[
-                  styles.date,
-                  { fontSize: 20 + settingsContext.state.fontIncrement },
+                  scheduleCardStyles.heading,
+                  { fontSize: 17 + settingsContext.state.fontIncrement },
                 ]}
               >
-                {meeting.defaultPlace !== "Grupy"
+                {ministryPlaceKey(meeting.defaultPlace) !== "groupsLabel"
                   ? dateToDisplay
-                  : new Date(meeting.date).toLocaleDateString("pl-PL", {
+                  : new Date(meeting.date).toLocaleDateString(appLanguage(), {
                       day: "2-digit",
                       year: "numeric",
                       month: "2-digit",
@@ -78,12 +83,13 @@ const MinistryMeeting: React.FC<MinistryMeetingProps> = ({
           setExpanded(!expanded);
         }}
       >
+        <View style={[scheduleCardStyles.body, scheduleCardStyles.separator]}>
         <IconDescriptionValue
           iconName={meeting?.defaultPlace === "Zoom" ? "video-box" : "home"}
           description={ministryMeetingTranslate.t("placeLabel")}
-          value={meeting?.place || meeting?.defaultPlace}
+          value={meeting?.place || ministryPlaceLabel(meeting?.defaultPlace)}
         />
-        {(meeting.defaultPlace !== "Grupy" || meeting.defaultPlace !== 'Groups') && (
+        {(ministryPlaceKey(meeting.defaultPlace) !== "groupsLabel") && (
           <IconDescriptionValue
             iconName="account-tie"
             description={ministryMeetingTranslate.t("leadLabel")}
@@ -130,17 +136,14 @@ const MinistryMeeting: React.FC<MinistryMeetingProps> = ({
             isCentered={true}
           />
         )}
+      </View>
       </ListItem.Accordion>
-      <Divider />
+
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  date: {
-    fontFamily: "MontserratRegular",
-    fontSize: 20,
-  },
   text: {
     fontFamily: "InterRegular",
     fontSize: 16,

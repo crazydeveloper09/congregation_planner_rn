@@ -1,6 +1,8 @@
+import { themedStyles } from "../../helpers/appearance";
 import { Input } from "@rneui/themed";
 import React, { useContext, useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, FlatList, Alert } from "react-native";
+import { View, StyleSheet, ScrollView, FlatList, Alert } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { Context as PreachersContext } from "../../contexts/PreachersContext";
 import Loading from "../../commonComponents/Loading";
 import { Entypo, FontAwesome } from "@expo/vector-icons";
@@ -11,6 +13,7 @@ import { preachersTranslations } from "./translations";
 import { useResponsive } from "../../hooks/useResponsive";
 
 const PreachersSearchScreen: React.FC = () => {
+    const styles = useStyles();
   const { isDesktop } = useResponsive();
   const [param, setParam] = useState("");
   const { loadAllPreachers, state } = useContext(PreachersContext);
@@ -105,13 +108,13 @@ const PreachersSearchScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
   container: {
     padding: 15,
     flex: 1,
   },
   inputContainer: {
-    backgroundColor: "white",
+    backgroundColor: palette.surface,
     borderWidth: 1,
     borderRadius: 6,
     padding: 5,
@@ -142,6 +145,6 @@ const styles = StyleSheet.create({
     fontFamily: "PoppinsRegular",
     marginBottom: 20,
   },
-});
+}));
 
 export default PreachersSearchScreen;

@@ -1,3 +1,4 @@
+import { themedStyles } from "../../helpers/appearance";
 import React, { useContext } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Formik } from "formik";
@@ -11,6 +12,7 @@ import { authTranslations } from "./translations";
 import { mainTranslations } from "../../../localization";
 
 const CongregationAskAccessScreen: React.FC = () => {
+    const styles = useStyles();
     const { askAccess, state } = useContext(AuthContext);
     const authTranslate = useLocaLization(authTranslations);
     const mainTranslate = useLocaLization(mainTranslations);
@@ -72,13 +74,13 @@ const CongregationAskAccessScreen: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
     container: {
-        backgroundColor: "#ece9e9",
+        backgroundColor: palette.background,
         padding: 15,
         flex: 1,
         justifyContent: "center",
     },
-});
+}));
 
 export default CongregationAskAccessScreen;

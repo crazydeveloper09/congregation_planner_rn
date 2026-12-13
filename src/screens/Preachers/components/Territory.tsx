@@ -1,6 +1,8 @@
+import { localizedText } from "../../../i18n/text";
 import React from "react";
 import { IPreacher, ITerritory } from "../../../contexts/interfaces";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { TouchableOpacity } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Badge } from "@rneui/themed";
@@ -66,14 +68,14 @@ const Territory: React.FC<TerritoryProps> = ({ territory, preachers }) => {
         
         </View>
       </View>
-      <DescriptionAndValue description="Miejscowość" value={territory.city} />
+      <DescriptionAndValue description={localizedText("Miejscowość", "City")} value={territory.city} />
       
 
       {territory.street && (
-        <DescriptionAndValue description="Ulica" value={`${territory.street} ${territory.beginNumber ? territory.beginNumber : ''} ${territory.endNumber ? '-' + territory.endNumber : ''} `} />
+        <DescriptionAndValue description={localizedText("Ulica", "Street")} value={`${territory.street} ${territory.beginNumber ? territory.beginNumber : ''} ${territory.endNumber ? '-' + territory.endNumber : ''} `} />
       )}
       {territory.description && (
-          <DescriptionAndValue description="Opis" value={territory.description} />
+          <DescriptionAndValue description={localizedText("Opis", "Description")} value={territory.description} />
       )}
       
         <>
@@ -85,7 +87,7 @@ const Territory: React.FC<TerritoryProps> = ({ territory, preachers }) => {
         </>
       {territory?.preacher && (
         <>
-          <DescriptionAndValue description="Pobrany" value={territory?.taken} />
+          <DescriptionAndValue description={localizedText("Pobrany", "Checked out")} value={territory?.taken} />
           <Text style={styles.text}>
             <Text>Masz ten teren </Text>
             <Text

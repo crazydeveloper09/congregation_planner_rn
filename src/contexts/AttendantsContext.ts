@@ -4,7 +4,7 @@ import { AxiosError } from "axios"
 import { navigate } from "../RootNavigation"
 import { showMessage } from "react-native-flash-message";
 import useLocaLization from "../hooks/useLocalization";
-import * as Localization from 'expo-localization';
+import { appLanguage } from "../i18n/languages";
 import { attendantTranslations } from "../screens/AudioVideo/Attendants/translations";
 import { storage } from "../helpers/storage";
 
@@ -48,7 +48,7 @@ const addAttendant = (dispatch: Function) => {
       try {
         dispatch({ type: "turn_on_loading" });
         const token = await storage.getItem("token", "session");
-        const locale = Localization.getLocales()[0].languageCode!;
+        const locale = appLanguage();
         const congregationID = await storage.getItem("congregationID");
         const response = await territories.post(
           `/meetings/${meetingID}/attendants?congregationID=${congregationID}&locale=${locale}`,
@@ -85,7 +85,7 @@ const addAttendant = (dispatch: Function) => {
       try {
         dispatch({ type: "turn_on_loading" });
         const token = await storage.getItem("token", "session");
-        const locale = Localization.getLocales()[0].languageCode!;
+        const locale = appLanguage();
         const congregationID = await storage.getItem("congregationID");
         const response = await territories.put(
           `/meetings/${meetingID}/attendants/${meetingAttendantID}?congregationID=${congregationID}&locale=${locale}`,

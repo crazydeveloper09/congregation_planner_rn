@@ -1,5 +1,9 @@
+import { readableAccent, usePalette } from "../../../helpers/appearance";
+import { assignmentTopicKey } from "../../../i18n/scheduleLabels";
+import MeetingPartHeading from "./MeetingPartHeading";
 import React, { useContext } from "react";
-import { View, Text, StyleSheet, FlatList } from "react-native";
+import { View, StyleSheet, FlatList } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { IMeeting, IMeetingAssignment } from "../../../contexts/interfaces";
 import { useNavigation } from "@react-navigation/native";
 import { Context as PreachersContext } from "../../../contexts/PreachersContext";
@@ -28,8 +32,9 @@ const MeetingAssignment: React.FC<MeetingAssignmentProps> = ({
   midSong,
   meeting,
 }) => {
+  const palette = usePalette();
   const settingsContext = useContext(SettingsContext);
-  const { icon, fontColor } = chooseFontColorAndIcon(type, settingsContext.state.fontIncrement);
+  const { fontColor } = chooseFontColorAndIcon(type, settingsContext.state.fontIncrement, palette.dark);
   const navigation = useNavigation();
   const {state} = useContext(PreachersContext)
   const authContext = useContext(AuthContext)
@@ -42,21 +47,18 @@ const MeetingAssignment: React.FC<MeetingAssignmentProps> = ({
         <IconDescriptionValue 
           iconName="music"
           description={meetingTranslate.t("songLabel")}
-          value={midSong.toString()}
+          value={midSong?.toString()}
         />
     
       )}
-      <Text style={[styles.title, { backgroundColor: fontColor, fontSize: 21 + settingsContext.state.fontIncrement }]}>
-        {icon}
-        <Text>{meetingAssignmentsTranslate.t(type)}</Text>
-      </Text>
+      <MeetingPartHeading type={type} />
       <FlatList
         keyExtractor={(assignment) => assignment._id}
         data={assignments[type]}
         renderItem={(assignment) => (
           <>
-            <Text style={[styles.assignmentTitle, { color: fontColor, fontSize: 18 + settingsContext.state.fontIncrement }]}>
-              {assignment.item.topic || assignment.item.defaultTopic}
+            <Text style={[styles.assignmentTitle, { color: palette.dark && fontColor ? readableAccent(fontColor) : fontColor, fontSize: 18 + settingsContext.state.fontIncrement }]}>
+              {assignment.item.topic || (assignmentTopicKey(assignment.item.defaultTopic ?? "") ? meetingAssignmentsTranslate.t(assignmentTopicKey(assignment.item.defaultTopic ?? "")!) : assignment.item.defaultTopic)}
             </Text>
             <IconDescriptionValue 
                     iconName="account"
@@ -102,7 +104,7 @@ const MeetingAssignment: React.FC<MeetingAssignmentProps> = ({
         <IconDescriptionValue 
           iconName="music"
           description={meetingTranslate.t("songLabel")}
-          value={midSong.toString()}
+          value={midSong?.toString()}
         />
     
       )}
@@ -113,14 +115,6 @@ const MeetingAssignment: React.FC<MeetingAssignmentProps> = ({
 const styles = StyleSheet.create({
   container: {
     marginVertical: 15,
-  },
-  title: {
-    padding: 10,
-    fontSize: 21,
-    fontFamily: "PoppinsSemiBold",
-    color: "white",
-    gap: 6,
-    width: '100%'
   },
   assignmentTitle: {
     paddingVertical: 10,

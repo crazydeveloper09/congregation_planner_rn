@@ -1,3 +1,4 @@
+import { fetchMeetings } from "../api/schedule";
 import createDataContext from "./createDataContext";
 import { IMeeting, IMeetingAssignment, PaginateResult } from "./interfaces";
 import territories from "../api/territories";
@@ -7,7 +8,7 @@ import { showMessage } from "react-native-flash-message";
 import useLocaLization from "../hooks/useLocalization";
 import { meetingAssignmentTranslations } from "../screens/Meetings/Assignments/translations";
 import { meetingsTranslations } from "../screens/Meetings/translations";
-import * as Localization from 'expo-localization';
+import { appLanguage } from "../i18n/languages";
 import { storage } from "../helpers/storage";
 
 const meetingAssignmentsTranslate = useLocaLization(meetingAssignmentTranslations);
@@ -68,15 +69,8 @@ const loadMeetings = (dispatch: Function) => {
   return async () => {
     try {
       dispatch({ type: "turn_on_loading" });
-      const token = await storage.getItem("token", "session");
-      const congregationID = await storage.getItem("congregationID");
-      const response = await territories.get(`/meetings?congregationID=${congregationID}`, {
-        headers: {
-          Authorization: `bearer ${token}`,
-        },
-      });
-
-      dispatch({ type: "load_data", payload: response.data });
+      const data = await fetchMeetings();
+      dispatch({ type: "load_data", payload: data });
     } catch (err) {
       dispatch({ type: "add_error", payload: (err as AxiosError).message });
     }
@@ -117,7 +111,7 @@ const addMeeting = (dispatch: Function) => {
     try {
       dispatch({ type: "turn_on_loading" });
       const token = await storage.getItem("token", "session");
-      const locale = Localization.getLocales()[0].languageCode!;
+      const locale = appLanguage();
       const response = await territories.post(
         `/meetings?locale=${locale}`,
         {
@@ -145,7 +139,10 @@ const addMeeting = (dispatch: Function) => {
         type: "success",
       });
     } catch (err) {
-      dispatch({ type: "add_error", payload: (err as AxiosError).message });
+      const error = err as AxiosError<{ message?: string }>;
+      const message = error.response?.data?.message || error.message;
+      dispatch({ type: "add_error", payload: message });
+      showMessage({ message, type: "danger" });
     }
   };
 };
@@ -167,7 +164,7 @@ const editMeeting = (dispatch: Function) => {
     try {
       dispatch({ type: "turn_on_loading" });
       const token = await storage.getItem("token", "session");
-      const locale = Localization.getLocales()[0].languageCode!;
+      const locale = appLanguage();
       const congregationID = await storage.getItem("congregationID");
       const response = await territories.put(
         `/meetings/${meetingID}?congregationID=${congregationID}&locale=${locale}`,
@@ -242,7 +239,7 @@ const addAssignment = (dispatch: Function) => {
       dispatch({ type: "turn_on_loading" });
       const token = await storage.getItem("token", "session");
       const congregationID = await storage.getItem("congregationID");
-      const locale = Localization.getLocales()[0].languageCode!;
+      const locale = appLanguage();
       const response = await territories.post(
         `/meetings/${meetingID}/assignments?congregationID=${congregationID}&locale=${locale}`,
         { topic, type, participant, reader, otherParticipant, defaultTopic, helper, meetingDate },
@@ -280,7 +277,7 @@ const editAssignment = (dispatch: Function) => {
       dispatch({ type: "turn_on_loading" });
       const token = await storage.getItem("token", "session");
       const congregationID = await storage.getItem("congregationID");
-      const locale = Localization.getLocales()[0].languageCode!;
+      const locale = appLanguage();
       const response = await territories.put(
         `/meetings/${meetingID}/assignments/${meetingAssignmentID}?congregationID=${congregationID}&locale=${locale}`,
         {assignment: { topic, type, participant, reader, otherParticipant, defaultTopic, helper }},

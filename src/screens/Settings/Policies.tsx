@@ -1,6 +1,8 @@
+import { usePalette } from "../../helpers/appearance";
 import MarkedList from "@jsamr/react-native-li";
 import React, { useContext } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { ScrollView } from "react-native-gesture-handler";
 import numeric from '@jsamr/counter-style/presets/decimal';
 import point from '@jsamr/counter-style/presets/circle';
@@ -9,13 +11,14 @@ import { Context as SettingsContext } from "../../contexts/SettingsContext";
 import { useResponsive } from "../../hooks/useResponsive";
 
 const PoliciesScreen: React.FC = () => {
+    const palette = usePalette();
     const settingsContext = useContext(SettingsContext);
     const { isDesktop } = useResponsive()
     
 
     const styles = StyleSheet.create({
         container: {
-            backgroundColor: "#ece9e9",
+            backgroundColor: palette.background,
             padding: 15,
             flex: 1
         },

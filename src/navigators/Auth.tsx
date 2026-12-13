@@ -1,8 +1,7 @@
 import { createStackNavigator } from "@react-navigation/stack";
-import WelcomeScreen from "../screens/Welcome";
 import CongregationsLoginScreen from "../screens/Congregation/Login";
 import CongregationsTwoFactorScreen from "../screens/Congregation/TwoFactor";
-import { StatusBar, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import useLocaLization from "../hooks/useLocalization";
 import { authTranslations } from "../screens/Congregation/translations";
 import { Context as SettingsContext } from "../contexts/SettingsContext";
@@ -18,17 +17,15 @@ const Stack = createStackNavigator();
 const AuthNavigator = () => {
     const i18n = useLocaLization(authTranslations);
     const settingsContext = useContext(SettingsContext);
-    StatusBar.setBackgroundColor(settingsContext.state.mainColor);
-    StatusBar.setBarStyle("light-content")
     return (
         
             <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: settingsContext.state.mainColor }, headerTitleStyle: headerStyles.title, headerTintColor: 'white' }}>
-                <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />
+                <Stack.Screen name="Welcome" component={CongregationRegisterScreen} options={{ headerShown: false }} />
                 <Stack.Screen 
                     name="Log in" 
                     component={CongregationsLoginScreen} 
                     options={{ 
-                        headerTitle: i18n.t('loginHeaderText'), 
+                        headerShown: false,
                     }}
                 />
                 <Stack.Screen 
@@ -39,17 +36,17 @@ const AuthNavigator = () => {
                 <Stack.Screen 
                     name="Register" 
                     component={CongregationRegisterScreen} 
-                    options={{ headerTitle: i18n.t('registerLabel') }}
+                    options={{ headerShown: false }}
                 />  
                 <Stack.Screen 
                     name="Verification" 
                     component={CongregationsVerificationScreen} 
-                    options={{ headerTitle: i18n.t('verificationLabel') }}
+                    options={{ headerShown: false, gestureEnabled: false }}
                 />   
                 <Stack.Screen 
                     name="TwoFactor" 
                     component={CongregationsTwoFactorScreen} 
-                    options={{ headerTitle: i18n.t('twoFactorHeaderText') }}
+                    options={{ headerShown: false }}
                 />
                 <Stack.Screen 
                 name="Policy_pl" 

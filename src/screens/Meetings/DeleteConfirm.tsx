@@ -1,6 +1,7 @@
 import { NavigationProp } from "@react-navigation/native";
 import React, { useContext } from "react";
-import { View, Text, StyleSheet, ScrollView, FlatList } from "react-native";
+import { View, StyleSheet, ScrollView, FlatList } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { IMeeting, IMeetingAssignment } from "../../contexts/interfaces";
 import ButtonC from "../../commonComponents/Button";
 import { Context as MeetingContext } from "../../contexts/MeetingContext";

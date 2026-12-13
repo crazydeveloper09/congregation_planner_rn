@@ -1,3 +1,4 @@
+import { fetchCartDay } from "../api/schedule";
 import createDataContext from "./createDataContext"
 import { ICartDay, ICartHour, PaginateResult } from "./interfaces"
 import territories from "../api/territories"
@@ -12,7 +13,8 @@ const cartScheduleTranslate = useLocaLization(cartScheduleTranslations)
 
 interface ICartDayState {
     isLoading?: boolean,
-    cartDay?: ICartDay,
+    cartDay?: ICartDay | ICartDay[] | null,
+    loadRequest?: number,
     cartHours?: ICartHour[]
     errMessage?: string
 }
@@ -27,7 +29,13 @@ interface ICartDayContext {
     assignPreachersToHours: Function,
 }
 
-const CartDayReducer = (state: ICartDayState, action: { type: string, payload: any }) => {
+let cartLoadRequest = 0;
+
+const CartDayReducer = (state: ICartDayState, action: { type: string, payload: any, request?: number }) => {
+    if (action.type === "start_schedule_load") {
+        return { ...state, loadRequest: action.request, isLoading: true, errMessage: "" };
+    }
+    if (action.request !== undefined && action.request !== state.loadRequest) return state;
     switch(action.type) {
         case 'turn_on_loading':
             return { ...state, isLoading: true, errMessage: '' }
@@ -46,18 +54,13 @@ const CartDayReducer = (state: ICartDayState, action: { type: string, payload: a
 
 const loadCartDayInfo = (dispatch: Function) => {
     return async (date: string) => {
+        const request = ++cartLoadRequest;
         try {
-            dispatch({ type: 'turn_on_loading' })
-            const token = await storage.getItem('token', "session");
-            const congregationID = await storage.getItem("congregationID");
-            const response = await territories.get(`/cartsSchedule?date=${date}`, {
-                headers: {
-                    'Authorization': `bearer ${token}`
-                }
-            });
-            dispatch({ type: 'load_data', payload: response.data })
+            dispatch({ type: 'start_schedule_load', request })
+            const data = await fetchCartDay(date);
+            dispatch({ type: "load_data", payload: data, request })
         } catch (err) {
-            dispatch({ type: 'add_error', payload: (err as AxiosError).message })
+            dispatch({ type: 'add_error', payload: (err as AxiosError).message, request })
         }
         
 
@@ -67,8 +70,9 @@ const loadCartDayInfo = (dispatch: Function) => {
 
 const loadPreacherHours = (dispatch: Function) => {
     return async () => {
+        const request = ++cartLoadRequest;
         try {
-            dispatch({ type: 'turn_on_loading' })
+            dispatch({ type: 'start_schedule_load', request })
             const token = await storage.getItem('token', "session");
             const response = await territories.get(`/cartsSchedule/cartDay/cartHours/preacher`, {
                 headers: {
@@ -76,9 +80,9 @@ const loadPreacherHours = (dispatch: Function) => {
                 }
             });
         
-            dispatch({ type: 'load_hours', payload: response.data })
+            dispatch({ type: 'load_hours', payload: response.data, request })
         } catch (err) {
-            dispatch({ type: 'add_error', payload: (err as AxiosError).message })
+            dispatch({ type: 'add_error', payload: (err as AxiosError).message, request })
         }
         
 

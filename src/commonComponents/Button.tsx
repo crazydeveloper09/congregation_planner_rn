@@ -7,6 +7,7 @@ interface ButtonProps {
   title: string;
   onPress: () => void;
   isLoading?: boolean;
+  disabled?: boolean;
   color?: string;
   fontColor?: string;
   marginBottom?: number;
@@ -17,12 +18,16 @@ const ButtonC: React.FC<ButtonProps> = ({
   title,
   onPress,
   isLoading,
+  disabled,
   color,
   fontColor,
   marginBottom,
   isTransparent,
 }) => {
   const settingsContext = useContext(SettingsContext);
+
+  const background = color || settingsContext.state.mainColor;
+  const foreground = fontColor || "#fff";
 
   return (
     <>
@@ -31,18 +36,19 @@ const ButtonC: React.FC<ButtonProps> = ({
         buttonStyle={[
           styles.button,
           {
-            backgroundColor: color || settingsContext.state.mainColor,
+            backgroundColor: background,
             marginBottom,
           },
-          isTransparent && { borderWidth: 1, borderColor: fontColor },
+          isTransparent && { borderWidth: 1, borderColor: foreground },
         ]}
         titleStyle={{
-          fontSize: 18 + settingsContext.state.fontIncrement,
-          color: fontColor || "white",
+          fontFamily: "InterSemiBold",
+          fontSize: 16 + settingsContext.state.fontIncrement,
+          color: foreground,
         }}
         onPress={onPress}
         loading={isLoading}
-        disabled={isLoading}
+        disabled={disabled || isLoading}
       />
     </>
   );
@@ -51,7 +57,8 @@ const ButtonC: React.FC<ButtonProps> = ({
 const styles = StyleSheet.create({
   button: {
     width: "100%",
-    borderRadius: 6,
+    borderRadius: 10,
+    minHeight: 48,
     paddingVertical: 12,
   },
 });

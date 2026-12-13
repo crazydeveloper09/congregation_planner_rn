@@ -1,13 +1,9 @@
-import * as Calendar from 'expo-calendar';
-import { showMessage } from 'react-native-flash-message';
+import { saveCalendarAssignment } from '../../../helpers/calendar';
 import useLocaLization from '../../../hooks/useLocalization';
-import { mainTranslations } from '../../../../localization';
 import { audioVideoTranslations } from '../translations';
 import { attendantTranslations } from '../Attendants/translations';
 
 export const addAudioVideoAssignmentToCalendar = async (date: Date, topic: string, location: string, isSecondOrdinal?: boolean) => {
-    const calendars = await Calendar.getCalendarsAsync();
-    const mainTranslate = useLocaLization(mainTranslations)
     const audioVideoTranslate = useLocaLization(audioVideoTranslations)
     const attendantTranslate = useLocaLization(attendantTranslations)
 
@@ -26,25 +22,5 @@ export const addAudioVideoAssignmentToCalendar = async (date: Date, topic: strin
     }
     generateEndDate.setHours(generateEndDate.getHours() + 2)
 
-    const events = await Calendar.getEventsAsync([calendars[0].id], generateStartDate, generateEndDate);
-    
-    if(events.length === 0){
-        try {
-            await Calendar.createEventAsync(calendars[0].id, { startDate: generateStartDate, endDate: generateEndDate, location, title: topic })
-            showMessage({
-                type: 'success',
-                message: mainTranslate.t("successfullyAddedEventMessage")
-            })
-        } catch(error) {
-            showMessage({
-                type: 'danger',
-                message: String(error)
-            })
-        }
-    } else {
-        showMessage({
-            type: "danger",
-            message: mainTranslate.t("alreadyAddedEvent")
-        })
-    }
+    await saveCalendarAssignment(generateStartDate, generateEndDate, topic, location);
 }

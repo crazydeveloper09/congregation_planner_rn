@@ -1,8 +1,15 @@
+import { useRefreshIndicator } from "../../hooks/useRefreshIndicator";
+import { usePalette } from "../../helpers/appearance";
+import { localizedText } from "../../i18n/text";
+import { inScheduleMonth, meetingTypeKey, scheduleMonthLabel } from "../../i18n/scheduleLabels";
+import { usePlannerDockInset } from "../../navigators/PlannerTabs";
+import MonthActions from "../Planner/MonthActions";
+import WeekPicker from "../../commonComponents/WeekPicker";
+import { inScheduleWeek, useScheduleDate } from "../../contexts/ScheduleDateContext";
 import React, { useContext, useEffect, useState } from "react";
-import { View, Text, StyleSheet, FlatList, RefreshControl, TouchableOpacity, Alert } from "react-native";
-import { groupBy } from "../../helpers/arrays";
+import { View, StyleSheet, FlatList, RefreshControl, TouchableOpacity, Alert } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { ScrollView } from "react-native-gesture-handler";
-import { months } from "../../../defaultData";
 import Meeting from "./components/Meeting";
 import NotFound from "../../commonComponents/NotFound";
 import { Context as MeetingContext } from "../../contexts/MeetingContext";
@@ -40,26 +47,19 @@ const MeetingsIndexScreen: React.FC<MeetingsIndexScreenProps> = ({
   const mainTranslate = useLocaLization(mainTranslations);
   const filters = [mainTranslate.t("all"), mainTranslate.t("myAssignments")]
   const [currentFilter, setCurrentFilter] = useState<string>(mainTranslate.t("all"))
-  const [type, setType] = useState<string>(
-    new Date().getDay() === 0 || new Date().getDay() === 6
-      ? meetingTranslate.t("weekend")
-      : meetingTranslate.t("midWeek")
-  );
-  const [currentMonth, setCurrentMonth] = useState<string>(
-    `${months[new Date().getMonth()] + " " + new Date().getFullYear()}`
-  );
+  const { date, scheduleRevision } = useScheduleDate();
+  const currentMonth = scheduleMonthLabel(date);
+  const palette = usePalette();
   const { state, loadMeetings, loadPreacherMeetingAssignments } = useContext(MeetingContext);
   const preachersContext = useContext(PreachersContext)
   const authContext = useContext(AuthContext)
   const settingsContext = useContext(SettingsContext);
-  const [refreshing, setRefreshing] = React.useState(false);
-
-      const onRefresh = React.useCallback(() => {
-        setRefreshing(true);
-        setTimeout(() => {
-          setRefreshing(false);
-        }, 2000);
-      }, []);
+  const dockInset = usePlannerDockInset();
+  const isAdmin = authContext.state.whoIsLoggedIn === "admin";
+  const canEdit = isAdmin || !!preachersContext.state.preacher?.roles?.includes("can_edit_meetings");
+    const { refreshing, onRefresh } = useRefreshIndicator(async () => {
+      await (currentFilter === mainTranslate.t("all") ? loadMeetings() : loadPreacherMeetingAssignments());
+    });
 
   const generateMeetingsPDF = async (meetings: IMeeting[], type: string, month: string) => {
     try {
@@ -109,19 +109,13 @@ if (Platform.OS === 'web') {
   useEffect(() => {
     currentFilter === mainTranslate.t("all") ? loadMeetings() : loadPreacherMeetingAssignments();
     preachersContext.loadAllPreachers()
-    if(((preachersContext.state.preacher && preachersContext.state.preacher.roles?.includes("can_edit_meetings")) || authContext.state.whoIsLoggedIn === "admin")) {
+    if (canEdit) {
       navigation.setOptions({
         headerRight: () => <HeaderRight>
-          <TouchableOpacity
-            onPress={onRefresh}
-          >
-            <MaterialCommunityIcons name="refresh" size={30} color={"white"} />
-          </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('Meetings New')}>
-                <MaterialCommunityIcons name='plus' size={30} color={'white'} />
-            </TouchableOpacity>
-            
-        </HeaderRight>
+          <TouchableOpacity onPress={onRefresh}>
+                    <MaterialCommunityIcons name="refresh" size={30} color="white" />
+                </TouchableOpacity>
+            </HeaderRight>
       })
     }
   
@@ -130,43 +124,27 @@ if (Platform.OS === 'web') {
     });
 
     return unsubscribe;
-  }, [currentFilter, refreshing]);
+  }, [currentFilter, scheduleRevision, authContext.state.whoIsLoggedIn, preachersContext.state.preacher]);
 
-  if (state.isLoading) {
-    return <Loading />;
-  }
-
-  const isType = Object.keys(groupBy<IMeeting>(state.allMeetings!, "type")).includes(type);
-  const isMonth = Object.keys(groupBy<IMeeting>(state.allMeetings!, "month")).includes(currentMonth);
+  const meetings = state.allMeetings ?? [];
+  const weekMeetings = meetings.filter(meeting => inScheduleWeek(meeting.date, date))
+    .sort((left, right) => new Date(left.date).getTime() - new Date(right.date).getTime());
+  const monthMeetings = meetings.filter(meeting => inScheduleMonth(meeting.date, date));
+  const monthTypes = Array.from(new Set(monthMeetings.map(meeting => meetingTypeKey(meeting.type ?? "") ?? meeting.type)));
+  const myMeetings = state.meetings?.filter(meeting => inScheduleWeek(meeting.date, date)) ?? [];
+  const myAssignments = state.assignments?.filter(assignment => inScheduleWeek(assignment.meeting?.date, date)) ?? [];
+  const cleaning = (state.allMeetings ?? []).filter(meeting => inScheduleWeek(meeting.date, date) &&
+    meeting.cleaningGroup?.preachers?.some(member => (typeof member === "string" ? member : member._id) === preachersContext.state.preacher?._id));
 
   return (
-    <ScrollView
+    <View style={{ flex: 1 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: dockInset + (canEdit ? 76 : 0) }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      {currentFilter === mainTranslate.t("all") &&
-        state.allMeetings?.length !== 0 && (
-          <>
-            <TopMenu
-              state={type}
-              data={
-                state?.allMeetings &&
-                Object.keys(groupBy(state?.allMeetings, "type"))!
-              }
-              updateState={setType}
-            />
-            <TopMenu
-              state={currentMonth}
-              data={
-                state?.allMeetings &&
-                Object.keys(groupBy(state?.allMeetings, "month"))!
-              }
-              updateState={setCurrentMonth}
-            />
-          </>
-        )}
-
+      <WeekPicker />
+          {state.isLoading && !refreshing ? <Loading /> : <>
       {preachersContext.state.preacher &&
         authContext.state.whoIsLoggedIn === "preacher" && (
           <TopMenu
@@ -177,61 +155,14 @@ if (Platform.OS === 'web') {
         )}
       {currentFilter === mainTranslate.t("all") ? (
         <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
-          {state.allMeetings?.length === 0 ? (
-            <NotFound title={meetingTranslate.t("noEntryText")} />
-          ) : (
-            <>
-              {!isType && (
-                <NotFound
-                  title={meetingTranslate.t("typePlaceholder")}
-                  icon="format-list-bulleted"
-                />
-              )}
-              {!isMonth && isType && (
-                <NotFound
-                  title={mainTranslate.t("chooseMonth")}
-                  icon="calendar-month-outline"
-                />
-              )}
-              {groupBy<IMeeting>(state?.allMeetings, "type")[type]?.filter(
-                (meeting) => meeting.month === currentMonth
-              ).length === 0 ? (
-                isMonth && (
-                  <NotFound title={meetingTranslate.t("notFoundText")} />
-                )
-              ) : (
-                <>
-                  <FlatList
-                    keyExtractor={(meeting) => meeting._id}
-                    data={groupBy<IMeeting>(state?.allMeetings, "type")[
-                      type
-                    ]?.filter((meeting) => meeting.month === currentMonth)}
-                    renderItem={({ item }) => (
-                      <Meeting meeting={item} filter={currentFilter} />
-                    )}
-                    scrollEnabled={false}
-                  />
-                  {authContext.state.whoIsLoggedIn === "admin" && (
-                    <IconLink
-                    iconName="download"
-                      description={`Generuj plik ${type} - ${currentMonth}`}
-                      onPress={() =>
-                        generateMeetingsPDF(
-                          groupBy<IMeeting>(state?.allMeetings, "type")[
-                            type
-                          ]?.filter(
-                            (meeting) => meeting.month === currentMonth
-                          ),
-                          type,
-                          currentMonth
-                        )
-                      }
-                    />
-                  )}
-                </>
-              )}
-            </>
+          {weekMeetings.length === 0 ? <NotFound title={meetingTranslate.t("noEntryText")} /> : (
+            <FlatList keyExtractor={meeting => meeting._id} data={weekMeetings}
+              renderItem={({ item }) => <Meeting meeting={item} filter={currentFilter} />} scrollEnabled={false} />
           )}
+          {isAdmin && monthTypes.map(type => (
+            <IconLink key={type} iconName="download" description={localizedText("Pobierz %{name} – %{month}", "Download %{name} – %{month}", { name: meetingTranslate.t(type, { defaultValue: type }), month: currentMonth })}
+              onPress={() => generateMeetingsPDF(monthMeetings.filter(meeting => (meetingTypeKey(meeting.type ?? "") ?? meeting.type) === type), meetingTranslate.t(type, { defaultValue: type }), currentMonth)} />
+          ))}
         </View>
       ) : (
         <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
@@ -246,19 +177,19 @@ if (Platform.OS === 'web') {
                 style={[
                   styles.meeting,
                   {
-                    color: settingsContext.state.mainColor,
+                    color: palette.dark ? palette.accent : settingsContext.state.mainColor,
                     fontSize: 19 + settingsContext.state.fontIncrement,
                   },
                 ]}
               >
                 {meetingTranslate.t("leadOrPrayer")}
               </Text>
-              {state.meetings?.length === 0 ? (
+              {myMeetings.length === 0 ? (
                 <NotFound title={meetingTranslate.t("noAssigmentsText")} />
               ) : (
                 <FlatList
                   keyExtractor={(meeting) => meeting?._id}
-                  data={state.meetings}
+                  data={myMeetings}
                   renderItem={({ item }) => (
                     <Meeting meeting={item} filter={currentFilter} />
                   )}
@@ -276,19 +207,19 @@ if (Platform.OS === 'web') {
                 style={[
                   styles.meeting,
                   {
-                    color: settingsContext.state.mainColor,
+                    color: palette.dark ? palette.accent : settingsContext.state.mainColor,
                     fontSize: 19 + settingsContext.state.fontIncrement,
                   },
                 ]}
               >
                 {meetingTranslate.t("taskOrReading")}
               </Text>
-              {state.assignments?.length === 0 ? (
+              {myAssignments.length === 0 ? (
                 <NotFound title={meetingTranslate.t("noAssigmentsText")} />
               ) : (
                 <FlatList
                   keyExtractor={(assignment) => assignment?._id}
-                  data={state.assignments}
+                  data={myAssignments}
                   renderItem={({ item }) => (
                     <PreacherAssignment
                       type={item.type}
@@ -305,23 +236,19 @@ if (Platform.OS === 'web') {
             style={[
               styles.meeting,
               {
-                color: settingsContext.state.mainColor,
+                color: palette.dark ? palette.accent : settingsContext.state.mainColor,
                 fontSize: 19 + settingsContext.state.fontIncrement,
               },
             ]}
           >
             {meetingTranslate.t("cleaningLabel")}
           </Text>
-          {state.allMeetings?.length === 0 ? (
+          {cleaning.length === 0 ? (
             <NotFound title={meetingTranslate.t("noAssigmentsText")} />
           ) : (
             <FlatList
               keyExtractor={(meeting) => meeting?._id}
-              data={state.allMeetings?.filter((meeting) =>
-                meeting.cleaningGroup?.preachers.includes(
-                  preachersContext.state.preacher?._id.toString()!
-                )
-              )}
+              data={cleaning}
               renderItem={({ item }) => (
                 <CleaningAssignment meetingDate={new Date(item.date)} />
               )}
@@ -330,7 +257,12 @@ if (Platform.OS === 'web') {
           )}
         </View>
       )}
-    </ScrollView>
+    </>}
+        </ScrollView>
+        {canEdit && <MonthActions kind="meetings" canDelete={isAdmin} actions={[
+          { icon: "plus", label: meetingTranslate.t("addText"), onPress: () => navigation.navigate("Meetings New") },
+        ]} />}
+      </View>
   );
 };
 

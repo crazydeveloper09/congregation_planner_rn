@@ -1,36 +1,34 @@
 import React, { useContext } from "react";
-import { View, StyleSheet } from "react-native";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
-import MyInput from "../../commonComponents/MyInput";
+import OutlinedFormInput from "../../commonComponents/OutlinedFormInput";
+import ScheduleForm, { ScheduleFormSection } from "../../commonComponents/ScheduleForm";
 import ButtonC from "../../commonComponents/Button";
 import useLocaLization from "../../hooks/useLocalization";
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
 import { authTranslations } from "../Congregation/translations";
 import { settingsTranslations } from "./translations";
 import { mainTranslations } from "../../../localization";
-import { useResponsive } from "../../hooks/useResponsive";
 import InfoText from "../../commonComponents/InfoText";
 
 const RaiseIssueScreen: React.FC = () => {
-    const { isDesktop } = useResponsive();
     const authTranslate = useLocaLization(authTranslations);
     const settingsTranslate = useLocaLization(settingsTranslations);
     const mainTranslate = useLocaLization(mainTranslations);
     const { state, raiseIssue } = useContext(SettingsContext);
 
     const validationSchema = Yup.object().shape({
-        name: Yup.string().required(mainTranslate.t("emptyField")),
-        shortDescription: Yup.string().required(mainTranslate.t("emptyField")),
-        detailedDescription: Yup.string().required(mainTranslate.t("emptyField")),
-        email: Yup.string()
+        name: Yup.string().trim().max(120).required(mainTranslate.t("emptyField")),
+        shortDescription: Yup.string().trim().max(120).required(mainTranslate.t("emptyField")),
+        detailedDescription: Yup.string().trim().max(3000).required(mainTranslate.t("emptyField")),
+        email: Yup.string().trim().max(254)
             .email(mainTranslate.t("invalidEmail"))
             .required(mainTranslate.t("emptyField")),
     });
 
     return (
-        <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
+        <ScheduleForm>
             <Formik
                 initialValues={{
                     name: '',
@@ -57,65 +55,73 @@ const RaiseIssueScreen: React.FC = () => {
                     touched,
                 }) => (
                     <>
-                        <MyInput
-                            label={authTranslate.t("nameLabel")}
-                            placeholder={authTranslate.t("namePlaceholder")}
-                            value={values.name}
-                            onChangeText={handleChange("name")}
-                            onBlur={handleBlur("name")}
-                            error={touched.name && errors.name ? errors.name : undefined}
-                        />
-                        <MyInput
-                            label={settingsTranslate.t("shortDescriptionLabel")}
-                            placeholder={settingsTranslate.t("shortDescriptionPlaceholder")}
-                            value={values.shortDescription}
-                            onChangeText={handleChange("shortDescription")}
-                            onBlur={handleBlur("shortDescription")}
-                            error={
-                                touched.shortDescription && errors.shortDescription
-                                    ? errors.shortDescription
-                                    : undefined
-                            }
-                        />
-                        <MyInput
-                            label={settingsTranslate.t("detailedDescriptionLabel")}
-                            placeholder={settingsTranslate.t("detailedDescriptionPlaceholder")}
-                            value={values.detailedDescription}
-                            onChangeText={handleChange("detailedDescription")}
-                            onBlur={handleBlur("detailedDescription")}
-                            multiline
-                            numberOfLines={6}
-                            error={
-                                touched.detailedDescription && errors.detailedDescription
-                                    ? errors.detailedDescription
-                                    : undefined
-                            }
-                        />
-                        <MyInput
-                            label={authTranslate.t("emailLabel")}
-                            placeholder={authTranslate.t("emailPlaceholder")}
-                            value={values.email}
-                            onChangeText={handleChange("email")}
-                            onBlur={handleBlur("email")}
-                            error={touched.email && errors.email ? errors.email : undefined}
-                        />
+                        <ScheduleFormSection title={settingsTranslate.t("contributionLabel")} icon="bug-outline">
+                            <OutlinedFormInput
+                                icon="account-outline"
+                                label={authTranslate.t("nameLabel")}
+                                placeholder={authTranslate.t("namePlaceholder")}
+                                value={values.name}
+                                maxLength={120}
+                                onChangeText={handleChange("name")}
+                                onBlur={handleBlur("name")}
+                                error={touched.name && errors.name ? errors.name : undefined}
+                            />
+                            <OutlinedFormInput
+                                icon="format-title"
+                                label={settingsTranslate.t("shortDescriptionLabel")}
+                                placeholder={settingsTranslate.t("shortDescriptionPlaceholder")}
+                                value={values.shortDescription}
+                                maxLength={120}
+                                onChangeText={handleChange("shortDescription")}
+                                onBlur={handleBlur("shortDescription")}
+                                error={
+                                    touched.shortDescription && errors.shortDescription
+                                        ? errors.shortDescription
+                                        : undefined
+                                }
+                            />
+                            <OutlinedFormInput
+                                icon="text-box-outline"
+                                label={settingsTranslate.t("detailedDescriptionLabel")}
+                                placeholder={settingsTranslate.t("detailedDescriptionPlaceholder")}
+                                value={values.detailedDescription}
+                                maxLength={3000}
+                                onChangeText={handleChange("detailedDescription")}
+                                onBlur={handleBlur("detailedDescription")}
+                                multiline
+                                numberOfLines={6}
+                                contentStyle={{ minHeight: 112 }}
+                                error={
+                                    touched.detailedDescription && errors.detailedDescription
+                                        ? errors.detailedDescription
+                                        : undefined
+                                }
+                            />
+                            <OutlinedFormInput
+                                icon="email-outline"
+                                label={authTranslate.t("emailLabel")}
+                                placeholder={authTranslate.t("emailPlaceholder")}
+                                value={values.email}
+                                maxLength={254}
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                autoComplete="email"
+                                onChangeText={handleChange("email")}
+                                onBlur={handleBlur("email")}
+                                error={touched.email && errors.email ? errors.email : undefined}
+                            />
+                        </ScheduleFormSection>
                         <ButtonC
                             title={settingsTranslate.t("issueLabel")}
                             isLoading={state.isLoading}
                             onPress={handleSubmit as any}
                         />
-                        <InfoText text={mainTranslate.t("dataInfo")} />
+                        <InfoText text={settingsTranslate.t("contributionDataInfo")} />
                     </>
                 )}
             </Formik>
-        </View>
+        </ScheduleForm>
     );
 };
-
-const styles = StyleSheet.create({
-    container: {
-        padding: 15,
-    },
-});
 
 export default RaiseIssueScreen;

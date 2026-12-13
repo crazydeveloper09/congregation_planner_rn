@@ -1,6 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useContext } from "react";
-import { Text, StyleSheet, Platform } from "react-native";
+import { StyleSheet, Platform } from "react-native";
+import Text from "./ThemedText";
 import { Context as SettingsContext } from "../contexts/SettingsContext";
 
 interface IconDescriptionValueProps {

@@ -1,3 +1,4 @@
+import { fetchMinistryMeetings } from "../api/schedule";
 import createDataContext from "./createDataContext"
 import { IMinistryMeeting, PaginateResult } from "./interfaces"
 import territories from "../api/territories"
@@ -7,7 +8,7 @@ import { showMessage } from "react-native-flash-message"
 import { isLoading } from "expo-font"
 import useLocaLization from "../hooks/useLocalization"
 import { ministryMeetingsTranslations } from "../screens/MinistryMeeting/translations";
-import * as Localization from 'expo-localization';
+import { appLanguage } from "../i18n/languages";
 import { storage } from "../helpers/storage"
 
 const ministryMeetingTranslate = useLocaLization(ministryMeetingsTranslations);
@@ -46,14 +47,8 @@ const loadMinistryMeetings = (dispatch: Function) => {
     return async () => {
         try {
             dispatch({ type: 'turn_on_loading' })
-            const token = await storage.getItem('token', "session");
-            const congregationID = await storage.getItem("congregationID");
-            const response = await territories.get(`/ministryMeetings?congregationID=${congregationID}`, {
-                headers: {
-                    'Authorization': `bearer ${token}`
-                }
-            });
-            dispatch({ type: 'load_data', payload: response.data })
+            const data = await fetchMinistryMeetings();
+            dispatch({ type: "load_data", payload: data })
         } catch (err) {
             dispatch({ type: 'add_error', payload: (err as AxiosError).message })
         }
@@ -88,7 +83,7 @@ const addMinistryMeeting = (dispatch: Function) => {
         try {
             dispatch({ type: 'turn_on_loading' })
             const token = await storage.getItem('token', "session");
-            const locale = Localization.getLocales()[0].languageCode!;
+            const locale = appLanguage();
             const response = await territories.post(`/ministryMeetings?locale=${locale}`, {place, lead, date, hour, topic, defaultPlace}, {
                 headers: {
                     'Authorization': `bearer ${token}`
@@ -115,7 +110,7 @@ const editMinistryMeeting = (dispatch: Function) => {
             dispatch({ type: 'turn_on_loading' })
             const token = await storage.getItem('token', "session");
             const congregationID = await storage.getItem("congregationID");
-            const locale = Localization.getLocales()[0].languageCode!;
+            const locale = appLanguage();
             const response = await territories.put(`/ministryMeetings/${ministryMeetingID}?congregationID=${congregationID}&locale=${locale}`, {ministryMeeting: {place, lead, date, hour, topic, defaultPlace}}, {
                 headers: {
                     'Authorization': `bearer ${token}`

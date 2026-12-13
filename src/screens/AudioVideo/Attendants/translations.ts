@@ -1,5 +1,6 @@
 export const attendantTranslations = {
     pl: {
+        formAdditionalPosts: "Dodatkowe stanowiska",
         sectionText: "Porządkowi",
         hallwayLabel: "Porządkowy",
         hallwayPlaceholder: "Wybierz porządkowego",
@@ -28,6 +29,7 @@ export const attendantTranslations = {
         successfullyDeletedMessage: "Poprawnie usunięto dane o porządkowych na zebranie"
     },
     en: {
+        formAdditionalPosts: "Additional posts",
         sectionText: "Attendants",
         hallwayLabel: "Attendant hallway",
         hallwayPlaceholder: "Choose hallway attendant",

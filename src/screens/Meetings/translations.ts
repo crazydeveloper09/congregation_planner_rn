@@ -1,5 +1,8 @@
 export const meetingsTranslations = {
     pl: {
+        formDetails: "Termin i sprzątanie",
+        formPeople: "Prowadzenie i modlitwy",
+        formSongs: "Pieśni",
         sectionText: "Zebrania",
         weekend: "Zebranie w weekend",
         midWeek: "Zebranie w tygodniu",
@@ -47,6 +50,9 @@ export const meetingsTranslations = {
         taskOrReading: "Zadania lub lektorowanie",
     },
     en: {
+        formDetails: "Date and cleaning",
+        formPeople: "Chairman and prayers",
+        formSongs: "Songs",
         sectionText: "Meetings",
         weekend: "Weekend meeting",
         midWeek: "Midweek meeting",

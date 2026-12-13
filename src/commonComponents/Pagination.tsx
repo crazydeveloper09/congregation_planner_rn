@@ -1,5 +1,7 @@
+import { usePalette } from "../helpers/appearance";
 import React, { useContext, useEffect } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, StyleSheet, TouchableOpacity, View } from "react-native";
+import Text from "./ThemedText";
 import { Context as SettingsContext } from "../contexts/SettingsContext";
 
 interface PaginationProps {
@@ -9,6 +11,7 @@ interface PaginationProps {
 }
 
 const Pagination: React.FC<PaginationProps> = ({ activePage, totalPages, updateState }) => {
+  const palette = usePalette();
   const settingsContext = useContext(SettingsContext);
   let pages = [];
   for (let i = 1; i <= totalPages; i++) {
@@ -27,7 +30,7 @@ const Pagination: React.FC<PaginationProps> = ({ activePage, totalPages, updateS
               <Text style={[styles.text, { color: 'white', fontSize: 17 + settingsContext.state.fontIncrement }]}>{item}</Text>
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={[styles.itemContainer, { backgroundColor: "white" }]} onPress={() => updateState(item)}>
+            <TouchableOpacity style={[styles.itemContainer, { backgroundColor: palette.surface }]} onPress={() => updateState(item)}>
               <Text style={[styles.text, { fontSize: 17 + settingsContext.state.fontIncrement }]}>{item}</Text>
             </TouchableOpacity>
           )

@@ -1,5 +1,18 @@
+import AssignmentCard from "../../../commonComponents/AssignmentCard";
+import { isAxiosError } from "axios";
+import { Button, HelperText } from "react-native-paper";
+import { fillMeetingProgram } from "../../../api/monthlyPlan";
+import { useScheduleDate } from "../../../contexts/ScheduleDateContext";
+import { localizedText } from "../../../i18n/text";
+import { usePalette } from "../../../helpers/appearance";
+import { appLanguage } from "../../../i18n/languages";
+import { meetingTypeKey } from "../../../i18n/scheduleLabels";
+import { scheduleIcons } from "../../../helpers/scheduleIcons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useScheduleCardStyles } from "../../../commonComponents/scheduleCardStyles";
 import React, { useContext, useState } from "react";
-import { View, Text, StyleSheet, FlatList } from "react-native";
+import { View, StyleSheet, FlatList } from "react-native";
+import Text from "../../../commonComponents/ThemedText";
 import { ListItem } from "@rneui/themed";
 import { groupBy } from "../../../helpers/arrays";
 import MeetingAssignment from "./MeetingAssignment";
@@ -12,7 +25,6 @@ import { addMeetingAssignmentToCalendar } from "../helpers/calendar";
 import IconDescriptionValue from "../../../commonComponents/IconDescriptionValue";
 import IconLink from "../../../commonComponents/IconLink";
 import IconContainer from "../../../commonComponents/IconContainer";
-import { Divider } from "@rneui/base";
 import useLocaLization from "../../../hooks/useLocalization";
 import { meetingAssignmentTranslations } from "../Assignments/translations";
 import { meetingsTranslations } from "../translations";
@@ -28,13 +40,38 @@ const Meeting: React.FC<MeetingProps> = ({ meeting, filter, shouldAutomaticallyE
     const [expanded, setExpanded] = useState<boolean>(shouldAutomaticallyExpand && new Date(meeting.date).toLocaleDateString("pl-PL") === new Date().toLocaleDateString("pl-PL"))
     const assignmentsGroup = groupBy<IMeetingAssignment>(meeting?.assignments, 'type');
     const navigation = useNavigation();
+    const scheduleCardStyles = useScheduleCardStyles();
+    const palette = usePalette();
     const {state} = useContext(PreachersContext)
     const authContext = useContext(AuthContext)
     const settingsContext = useContext(SettingsContext);
     const meetingAssignmentsTranslate = useLocaLization(meetingAssignmentTranslations);
     const meetingTranslate = useLocaLization(meetingsTranslations);
+    const typeKey = meetingTypeKey(meeting.type ?? "");
     const mainTranslate = useLocaLization(mainTranslations);
-    const dateToDisplay = new Date(meeting?.date).toLocaleString("pl-PL", {
+    const { refreshSchedule } = useScheduleDate();
+    const [fillingProgram, setFillingProgram] = useState(false);
+    const [filledMeetingId, setFilledMeetingId] = useState<string>();
+    const [programError, setProgramError] = useState("");
+    const canEdit = authContext.state.whoIsLoggedIn === "admin" || state.preacher?.roles?.includes("can_edit_meetings");
+
+    async function importProgram() {
+        if (fillingProgram) return;
+        setFillingProgram(true);
+        setProgramError("");
+        try {
+            await fillMeetingProgram(meeting._id);
+            setFilledMeetingId(meeting._id);
+            refreshSchedule();
+        } catch (error) {
+            const message = isAxiosError<{ message?: string }>(error) ? error.response?.data?.message : undefined;
+            setProgramError(message || localizedText("Nie udało się uzupełnić zadań z JW.org.", "Could not import assignments from JW.org."));
+        } finally {
+            setFillingProgram(false);
+        }
+    }
+
+    const dateToDisplay = new Date(meeting?.date).toLocaleString(appLanguage(), {
         month: "2-digit",
         day: "2-digit",
         hour: "2-digit",
@@ -43,66 +80,34 @@ const Meeting: React.FC<MeetingProps> = ({ meeting, filter, shouldAutomaticallyE
         hour12: settingsContext.state.format12h,
     });
 
-    if(state.preacher && filter === mainTranslate.t("myAssignments")) {
-        return (
-          <>
-            {state.preacher?._id === meeting.lead?._id && (
-                <View>
-                    <Text style={[styles.title, { fontSize: 18 + settingsContext.state.fontIncrement }]}>
-                        {new Date(meeting?.date).toLocaleDateString()} - {""}
-                         {meetingTranslate.t("leadLabel")}
-                    </Text>
-                    <IconLink 
-                        onPress={() => addMeetingAssignmentToCalendar(new Date(meeting?.date), meetingTranslate.t("leadLabel"), meetingTranslate.t("kingdomHallText"))}
-                        iconName="calendar-month-outline"
-                        description={mainTranslate.t("addToCalendar")}
-                        isCentered={true}
-                    />
-                </View>
-              
-            )}
-            {state.preacher?._id === meeting.beginPrayer?._id && (
-                <View>
-                    <Text style={[styles.title, { fontSize: 18 + settingsContext.state.fontIncrement }]}>
-                        {new Date(meeting?.date).toLocaleDateString()} - {""}
-                        {meetingTranslate.t("beginPrayerLabel")}
-                    </Text>
-                    <IconLink 
-                        onPress={() => addMeetingAssignmentToCalendar(new Date(meeting?.date), meetingTranslate.t("beginPrayerLabel"), meetingTranslate.t("kingdomHallText"))}
-                        iconName="calendar-month-outline"
-                        description={mainTranslate.t("addToCalendar")}
-                        isCentered={true}
-                    />
-                </View>
-            )}
-            {state.preacher?._id === meeting.endPrayer?._id && (
-                <View>
-                    <Text style={[styles.title, { fontSize: 18 + settingsContext.state.fontIncrement }]}>
-                        {new Date(meeting?.date).toLocaleDateString()} - {""}
-                        {meetingTranslate.t("endPrayerLabel")}
-                    </Text>
-                    <IconLink
-                        onPress={() => addMeetingAssignmentToCalendar(new Date(meeting?.date), meetingTranslate.t("endPrayerLabel"), meetingTranslate.t("kingdomHallText"))}
-                        iconName="calendar-month-outline"
-                        description={mainTranslate.t("addToCalendar")}
-                        isCentered={true}
-                    />
-                </View>
-            )}
-          </>
-        );
+    if (state.preacher && filter === mainTranslate.t("myAssignments")) {
+        const preacherId = state.preacher._id;
+        const roles = [
+            [meeting.lead, "leadLabel", scheduleIcons.meetings],
+            [meeting.beginPrayer, "beginPrayerLabel", "hands-pray"],
+            [meeting.endPrayer, "endPrayerLabel", "hands-pray"],
+        ] as const;
+        return <>{roles.filter(([person]) => person?._id === preacherId).map(([, key, icon]) => {
+            const title = meetingTranslate.t(key);
+            return <AssignmentCard key={key} date={meeting.date} title={title} icon={icon}
+                onCalendar={() => addMeetingAssignmentToCalendar(new Date(meeting.date), title, meetingTranslate.t("kingdomHallText"))} />;
+        })}</>;
     }
-    return (<View>
+
+    return (<View style={[scheduleCardStyles.card, scheduleCardStyles.listCard]}>
             <ListItem.Accordion
-            containerStyle={{
-                backgroundColor: 'rgba(0, 0, 0, 0.0)',
-                paddingHorizontal: 0
-            }}
+            containerStyle={[scheduleCardStyles.header, { borderLeftColor: settingsContext.state.mainColor }]}
             content={
                 <>
                 
+                <MaterialCommunityIcons name={scheduleIcons.meetings} size={22} color={palette.dark ? palette.accent : settingsContext.state.mainColor} />
                 <ListItem.Content>
-                    <ListItem.Title style={[styles.date, { fontSize: 20 + settingsContext.state.fontIncrement }]}>{dateToDisplay} { new Date(meeting.date).toLocaleDateString("pl-PL") === new Date().toLocaleDateString("pl-PL") && mainTranslate.t("today") }</ListItem.Title>
+                    <ListItem.Title style={[scheduleCardStyles.heading, { fontSize: 17 + settingsContext.state.fontIncrement }]}>{dateToDisplay} { new Date(meeting.date).toLocaleDateString("pl-PL") === new Date().toLocaleDateString("pl-PL") && mainTranslate.t("today") }</ListItem.Title>
+                    {!!meeting.type && (
+                        <ListItem.Subtitle style={[scheduleCardStyles.caption, { fontSize: 13 + settingsContext.state.fontIncrement }]}>
+                            {typeKey ? meetingTranslate.t(typeKey) : meeting.type}
+                        </ListItem.Subtitle>
+                    )}
                 </ListItem.Content>
                 </>
             }
@@ -111,6 +116,17 @@ const Meeting: React.FC<MeetingProps> = ({ meeting, filter, shouldAutomaticallyE
                 setExpanded(!expanded);
             }}
         >
+        <View style={[scheduleCardStyles.body, scheduleCardStyles.separator]}>
+                {canEdit && meeting.jwProgramPending?.kind && filledMeetingId !== meeting._id && (
+                    <View>
+                        <Button mode="outlined" icon="cloud-download-outline" loading={fillingProgram}
+                            disabled={fillingProgram} onPress={importProgram}>
+                            {localizedText("Uzupełnij zadania z JW.org", "Import assignments from JW.org")}
+                        </Button>
+                        {!!programError && <HelperText type="error" visible accessibilityRole="alert">{programError}</HelperText>}
+                    </View>
+                )}
+
             
                 {meeting?.cleaningGroup && <IconDescriptionValue 
                             iconName="broom"
@@ -145,7 +161,6 @@ const Meeting: React.FC<MeetingProps> = ({ meeting, filter, shouldAutomaticallyE
                             keyExtractor={(assignmentType, index) => index.toString()}
                             data={Object.keys(assignmentsGroup)}
                             renderItem={({ item }) => <MeetingAssignment type={item} assignments={assignmentsGroup} midSong={meeting?.midSong} meeting={meeting} />}
-                            contentContainerStyle={{borderBottomWidth: 1, borderBottomColor: 'black' }}
                             scrollEnabled={false}
                         />
                         <IconDescriptionValue 
@@ -173,18 +188,15 @@ const Meeting: React.FC<MeetingProps> = ({ meeting, filter, shouldAutomaticallyE
                         </IconContainer>}
               
             
-        </ListItem.Accordion>
-        <Divider />
+        </View>
+      </ListItem.Accordion>
+
         </View>
        
     )
 }
 
 const styles = StyleSheet.create({
-    date: {
-        fontFamily: "MontserratRegular",
-        fontSize: 20,
-    },
     title: {
         fontSize: 18,
         fontFamily: "PoppinsRegular",

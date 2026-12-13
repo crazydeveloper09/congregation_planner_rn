@@ -1,5 +1,7 @@
+import { themedStyles } from "../../helpers/appearance";
 import React, { useContext, useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { Context as PreachersContext } from "../../contexts/PreachersContext";
 import { NavigationProp } from "@react-navigation/native";
 import Loading from "../../commonComponents/Loading";
@@ -19,6 +21,7 @@ interface PreacherDeleteConfirmScreenProps {
 }
 
 const PreacherDeleteConfirmScreen: React.FC<PreacherDeleteConfirmScreenProps> = ({ navigation, route }) => {
+    const styles = useStyles();
     const [preacherID, setPreacherID] = useState(route.params.id)
     const {state, loadPreacherInfo, deletePreacher} = useContext(PreachersContext);
     const preacherTranslate = useLocaLization(preachersTranslations);
@@ -54,9 +57,9 @@ const PreacherDeleteConfirmScreen: React.FC<PreacherDeleteConfirmScreenProps> = 
     )
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
     container: {
-        backgroundColor: '#ece9e9',
+        backgroundColor: palette.background,
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
@@ -66,6 +69,6 @@ const styles = StyleSheet.create({
         fontSize: 21,
         marginVertical: 10,
     }
-})
+}));
 
 export default PreacherDeleteConfirmScreen;

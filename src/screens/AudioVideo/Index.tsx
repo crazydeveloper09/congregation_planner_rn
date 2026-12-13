@@ -1,8 +1,15 @@
+import { useRefreshIndicator } from "../../hooks/useRefreshIndicator";
+import { usePalette } from "../../helpers/appearance";
+import { localizedText } from "../../i18n/text";
+import { inScheduleMonth, scheduleMonthLabel } from "../../i18n/scheduleLabels";
+import { scheduleIcons } from "../../helpers/scheduleIcons";
+import { usePlannerDockInset } from "../../navigators/PlannerTabs";
+import WeekPicker from "../../commonComponents/WeekPicker";
+import { inScheduleWeek, useScheduleDate } from "../../contexts/ScheduleDateContext";
 import React, { useContext, useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, Alert, Platform } from "react-native";
+import { View, StyleSheet, TouchableOpacity, ScrollView, RefreshControl, Alert, Platform } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { FlatList } from "react-native-gesture-handler";
-import { months } from "../../../defaultData";
-import { groupBy } from "../../helpers/arrays";
 import { Context as MeetingContext } from "../../contexts/MeetingContext";
 import AudioVideo from "./components/AudioVideo";
 import Attendant from "./components/Attendant";
@@ -42,24 +49,20 @@ const AudioVideoIndexScreen: React.FC<AudioVideoIndexScreenProps> = ({ navigatio
   const [currentFilter, setCurrentFilter] = useState<string>(mainTranslate.t('all'))
   const types = ["Audio-video", attendantTranslate.t("sectionText")];
   const [type, setType] = useState<string>("Audio-video");
-  const [currentMonth, setCurrentMonth] = useState<string>(
-    `${months[new Date().getMonth()] + " " + new Date().getFullYear()}`
-  );
-  const { isDesktop, columnsNum } = useResponsive();
+  const dockInset = usePlannerDockInset();
+  const { date } = useScheduleDate();
+  const currentMonth = scheduleMonthLabel(date);
+  const { isDesktop } = useResponsive();
+  const palette = usePalette();
   const {state, loadMeetings} = useContext(MeetingContext)
   const authContext = useContext(AuthContext)
   const audioVideoContext = useContext(AudioVideoContext)
   const preachersContext = useContext(PreachersContext);
   const settingsContext = useContext(SettingsContext)
 
-  const [refreshing, setRefreshing] = React.useState(false);
-
-      const onRefresh = React.useCallback(() => {
-        setRefreshing(true);
-        setTimeout(() => {
-          setRefreshing(false);
-        }, 2000);
-      }, []);
+  const { refreshing, onRefresh } = useRefreshIndicator(async () => {
+    await (currentFilter === mainTranslate.t("all") ? loadMeetings() : audioVideoContext.loadPreacherAudioVideoAssignments());
+  });
 
   const generatePDF = async (meetings: IMeeting[], month: string, type: string) => {
           try {
@@ -127,54 +130,54 @@ const AudioVideoIndexScreen: React.FC<AudioVideoIndexScreenProps> = ({ navigatio
     });
 
     return unsubscribe;
-  }, [currentFilter, refreshing]);
-
-  console.log(columnsNum)
+  }, [currentFilter]);
 
 
-  if (state.isLoading || audioVideoContext.state.isLoading) {
-    return <Loading />;
+
+  if (!refreshing && (state.isLoading || audioVideoContext.state.isLoading)) {
+    return <><WeekPicker /><Loading /></>;
   }
 
-  const meetingsGroup = groupBy<IMeeting>(state.allMeetings!, "month");
-  const isMonth = Object.keys(groupBy<IMeeting>(state.allMeetings!, "month")).includes(currentMonth);
-  
+  const meetings = state.allMeetings ?? [];
+  const weekMeetings = meetings.filter(meeting => inScheduleWeek(meeting.date, date));
+  const monthMeetings = meetings.filter(meeting => inScheduleMonth(meeting.date, date));
+  const personalAudio = audioVideoContext.state.audioVideos?.filter(item => inScheduleWeek(item.meeting?.date, date)) ?? [];
+  const personalAttendants = audioVideoContext.state.ordinals?.filter(item => inScheduleWeek(item.meeting?.date, date)) ?? [];
   return (
-    <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+    <ScrollView contentContainerStyle={{ paddingBottom: dockInset }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
+      <WeekPicker />
       {currentFilter === mainTranslate.t("all") && <>
-        <TopMenu state={type} data={types} updateState={setType} />
-        {state.allMeetings?.length !== 0 && <TopMenu state={currentMonth} data={meetingsGroup && Object.keys(meetingsGroup)} updateState={setCurrentMonth} />}
+        <TopMenu state={type} data={types} updateState={setType} icons={[scheduleIcons.audio, scheduleIcons.attendants]} />
       </>}
      
-      {authContext.state.whoIsLoggedIn !== "admin" && <TopMenu state={currentFilter} data={filters} updateState={setCurrentFilter} />}
+      {preachersContext.state.preacher && authContext.state.whoIsLoggedIn !== "admin" && <TopMenu state={currentFilter} data={filters} updateState={setCurrentFilter} />}
 
         {currentFilter === mainTranslate.t("all") ? <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
-          {state?.allMeetings?.length === 0 ? <NotFound title={meetingsTranslate.t("noEntryText")} /> : <>
-          {!isMonth && <NotFound title={mainTranslate.t("chooseMonth")} icon="calendar-month-outline" />}
+          {weekMeetings.length === 0 ? <NotFound title={meetingsTranslate.t("noEntryText")} /> : (
           <FlatList
             keyExtractor={(meeting) => meeting._id}
-            data={meetingsGroup && meetingsGroup[currentMonth]}
+            data={weekMeetings}
             renderItem={({ item }) => type === "Audio-video" ? <AudioVideo meeting={item} audioVideo={item.audioVideo} /> : <Attendant meeting={item} attendant={item.ordinal} />}
             scrollEnabled={false}
           />
-          { authContext.state.whoIsLoggedIn === "admin" && <IconLink
+          )}
+          { authContext.state.whoIsLoggedIn === "admin" && monthMeetings.length > 0 && <IconLink
                 iconName="download"
-                description={`Generuj plik ${type}_${currentMonth}`}
-                onPress={() => generatePDF(meetingsGroup && meetingsGroup[currentMonth], currentMonth, type)}
+                description={localizedText("Pobierz %{name} – %{month}", "Download %{name} – %{month}", { name: type, month: currentMonth })}
+                onPress={() => generatePDF(monthMeetings, currentMonth, type)}
               />}
-          </>}
         </View>: <View style={[styles.container, isDesktop && { width: '50%', marginHorizontal: 'auto'}]}>
-          <Text style={[styles.meeting, { color: settingsContext.state.mainColor }, { fontSize: 19 + settingsContext.state.fontIncrement }]}>Audio-video</Text>
-          {audioVideoContext.state.audioVideos?.filter((audioVideo) => new Date(audioVideo.meeting?.date).toString() !== "Invalid Date").length === 0 ? <NotFound title={meetingsTranslate.t("noAssigmentsText")} /> : <FlatList
+          <Text style={[styles.meeting, { color: palette.dark ? palette.accent : settingsContext.state.mainColor }, { fontSize: 19 + settingsContext.state.fontIncrement }]}>Audio-video</Text>
+          {personalAudio.length === 0 ? <NotFound title={meetingsTranslate.t("noAssigmentsText")} /> : <FlatList
               keyExtractor={(audioVideo) => audioVideo._id}
-              data={audioVideoContext.state.audioVideos?.filter((audioVideo) => new Date(audioVideo.meeting?.date).toString() !== "Invalid Date")}
+              data={personalAudio}
               renderItem={({ item }) => <AudioVideoAssignment assignment={item} preacher={preachersContext.state.preacher!} />}
               scrollEnabled={false}
             />}
-          <Text style={[styles.meeting, { color: settingsContext.state.mainColor }, { fontSize: 19 + settingsContext.state.fontIncrement }]}>{attendantTranslate.t("sectionText")}</Text>
-          {audioVideoContext.state.ordinals?.filter((attendant) => new Date(attendant.meeting?.date).toString() !== "Invalid Date").length === 0 ? <NotFound title={meetingsTranslate.t("noAssigmentsText")} /> : <FlatList
+          <Text style={[styles.meeting, { color: palette.dark ? palette.accent : settingsContext.state.mainColor }, { fontSize: 19 + settingsContext.state.fontIncrement }]}>{attendantTranslate.t("sectionText")}</Text>
+          {personalAttendants.length === 0 ? <NotFound title={meetingsTranslate.t("noAssigmentsText")} /> : <FlatList
             keyExtractor={(ordinal) => ordinal._id}
-              data={audioVideoContext.state.ordinals?.filter((attendant) => new Date(attendant.meeting?.date).toString() !== "Invalid Date")}
+              data={personalAttendants}
               renderItem={({ item }) => <AttendantAssignment assignment={item} preacher={preachersContext.state.preacher!} />}
               scrollEnabled={false}
             />}

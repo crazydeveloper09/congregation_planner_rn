@@ -1,5 +1,7 @@
+import { themedStyles } from "../../helpers/appearance";
 import React, { useContext, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from "react-native";
+import Text from "../../commonComponents/ThemedText";
 import { Context as AuthContext } from '../../contexts/AuthContext';
 import { NavigationProp } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -19,6 +21,7 @@ interface CongregationsInfoScreenProps {
 }
 
 const CongregationsInfoScreen: React.FC<CongregationsInfoScreenProps> = ({ navigation }) => {
+    const styles = useStyles();
     const { signOut, state, loadCongregationInfo } = useContext(AuthContext);
     const preacherContext = useContext(PreacherContext);
     const settingsContext = useContext(SettingsContext);
@@ -127,7 +130,7 @@ const CongregationsInfoScreen: React.FC<CongregationsInfoScreenProps> = ({ navig
     )
 }
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
     container: {
         padding: 15,
         flex: 1,
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
     },
     congregationInfo: {
         padding: 13,
-        backgroundColor: 'white',
+        backgroundColor: palette.surface,
         marginVertical: 10,
         borderColor: '#9999cc',
         borderWidth: 1,
@@ -175,6 +178,6 @@ const styles = StyleSheet.create({
         gap: 15,
         marginRight: 15
     }
-})
+}));
 
 export default CongregationsInfoScreen;

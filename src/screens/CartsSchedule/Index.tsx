@@ -1,35 +1,34 @@
+import { useRefreshIndicator } from "../../hooks/useRefreshIndicator";
+import { themedStyles } from "../../helpers/appearance";
+import { usePlannerDockInset } from "../../navigators/PlannerTabs";
+import ScheduleHeaderTitle from "../../commonComponents/ScheduleHeaderTitle";
+import Modification from "./components/Modification";
+import { cartLocations, fetchCartWeek } from "../../api/schedule";
+import WeekPicker from "../../commonComponents/WeekPicker";
+import { inScheduleWeek, useScheduleDate, scheduleDate, scheduleWeek } from "../../contexts/ScheduleDateContext";
 import React, { useContext, useEffect, useLayoutEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  RefreshControl,
-  Platform,
-} from "react-native";
-import CalendarPicker from "react-native-calendar-picker";
-import { NavigationProp } from "@react-navigation/native";
+import { View, StyleSheet, FlatList, Pressable, TouchableOpacity, RefreshControl } from "react-native";
+import Text from "../../commonComponents/ThemedText";
+import { NavigationProp, useIsFocused } from "@react-navigation/native";
 import CartsScheduleHours from "./components/CartScheduleHours";
 import { Context as CartsScheduleContext } from "../../contexts/CartsScheduleContext";
 import { Context as PreachersContext } from "../../contexts/PreachersContext";
 import { Context as AuthContext } from "../../contexts/AuthContext";
 import { Context as SettingsContext } from "../../contexts/SettingsContext";
-import { months, weekdays } from "../../../defaultData";
 import NotFound from "../../commonComponents/NotFound";
 import Loading from "../../commonComponents/Loading";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { ScrollView } from "react-native-gesture-handler";
 import { addCartAssignmentToCalendar } from "./helpers/calendar";
 import TopMenu from "../../commonComponents/TopMenu";
-import IconLink from "../../commonComponents/IconLink";
+import AssignmentCard from "../../commonComponents/AssignmentCard";
+import { scheduleIcons } from "../../helpers/scheduleIcons";
 import HeaderRight from "../../commonComponents/HeaderRight";
 import useLocaLization from "../../hooks/useLocalization";
 import { cartScheduleTranslations } from "./translations";
 import { mainTranslations } from "../../../localization";
 import { convertTo12HourRange } from "./helpers/time";
 import { useResponsive } from "../../hooks/useResponsive";
-import Modification from "./components/Modification";
 
 interface CartsScheduleIndexScreenProps {
   navigation: NavigationProp<any>;
@@ -50,9 +49,14 @@ const CartsScheduleIndexScreen: React.FC<CartsScheduleIndexScreenProps> = ({
   const [currentFilter, setCurrentFilter] = useState<string>(
     mainTranslate.t("all")
   );
-  const [selectedStartDate, setSelectedStartDate] = useState<Date>(
-    route.params?.date ? new Date(route.params.date) : new Date()
-  );
+  const { date: selectedStartDate, setDate: setSelectedStartDate, scheduleRevision } = useScheduleDate();
+  const routeDate = route.params?.date;
+  useEffect(() => {
+    const parsed = scheduleDate(routeDate);
+    if (!Number.isNaN(parsed.getTime())) setSelectedStartDate(parsed);
+    if (routeDate) navigation.setParams({ date: undefined });
+  }, [routeDate, navigation, setSelectedStartDate]);
+  const focused = useIsFocused();
   const { state, loadCartDayInfo, loadPreacherHours } =
     useContext(CartsScheduleContext);
   const startDate = selectedStartDate
@@ -61,24 +65,31 @@ const CartsScheduleIndexScreen: React.FC<CartsScheduleIndexScreenProps> = ({
   const { isDesktop } = useResponsive();
   const preachersContext = useContext(PreachersContext);
   const authContext = useContext(AuthContext);
+  const styles = useStyles();
   const settingsContext = useContext(SettingsContext);
 
-  const [refreshing, setRefreshing] = React.useState(false);
   const [selectedPlaceIndex, setSelectedPlaceIndex] = useState(0);
+  const [markedWeek, setMarkedWeek] = useState<{ week: number; dates: Date[] }>();
 
-  const onRefresh = React.useCallback(() => {
-    setRefreshing(true);
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
-
-  const onDateChange = (date: Date) => {
-    setSelectedStartDate(date);
-  };
+  const dockInset = usePlannerDockInset();
+  const isAdmin = authContext.state.whoIsLoggedIn === "admin";
+  const canEdit = isAdmin || !!preachersContext.state.preacher?.roles?.includes("can_edit_cartSchedule");
+  const showAll = currentFilter === mainTranslate.t("all");
+  const [marksRevision, setMarksRevision] = useState(0);
+  const { refreshing, onRefresh } = useRefreshIndicator(async () => {
+    setMarksRevision(value => value + 1);
+    await (showAll ? loadCartDayInfo(startDate) : loadPreacherHours());
+  });
+  const cartDays = cartLocations(state.cartDay).filter(day => day.date === startDate ||
+    scheduleDate(day.date).toLocaleDateString("pl-PL") === startDate);
+  const activePlaceIndex = cartDays[selectedPlaceIndex] ? selectedPlaceIndex : 0;
+  const currentCartDay = cartDays[activePlaceIndex];
+  const headerTitle = cartScheduleTranslate.t("sectionText");
+  const headerPlace = showAll ? currentCartDay?.place : undefined;
 
   useLayoutEffect(() => {
     navigation.setOptions({
+      headerTitle: () => <ScheduleHeaderTitle title={headerTitle} subtitle={headerPlace} />,
       headerRight: () => (
         <HeaderRight>
           <TouchableOpacity onPress={onRefresh}>
@@ -87,271 +98,142 @@ const CartsScheduleIndexScreen: React.FC<CartsScheduleIndexScreenProps> = ({
         </HeaderRight>
       ),
     });
-  }, [navigation, onRefresh]);
+  }, [navigation, onRefresh, authContext.state.whoIsLoggedIn, preachersContext.state.preacher, headerTitle, headerPlace]);
 
   useEffect(() => {
-    currentFilter === mainTranslate.t("all")
-      ? loadCartDayInfo(startDate)
-      : loadPreacherHours();
+    if (!focused) return;
     preachersContext.loadAllPreachers();
+  }, [focused]);
 
-    const unsubscribe = navigation.addListener("focus", () => {
-      currentFilter === mainTranslate.t("all")
-        ? loadCartDayInfo(startDate)
-        : loadPreacherHours();
+  useEffect(() => {
+    if (!focused || routeDate) return;
+    if (showAll) loadCartDayInfo(startDate);
+    else loadPreacherHours();
+  }, [focused, startDate, routeDate, showAll, scheduleRevision]);
+
+  const week = scheduleWeek(selectedStartDate).getTime();
+
+  useEffect(() => {
+    if (!focused || !showAll || routeDate) return;
+    let active = true;
+    void fetchCartWeek(new Date(week)).then(results => {
+      if (!active) return;
+      const dates = results.flatMap(result =>
+        result.status === "fulfilled" && result.value.places.length > 0 ? [result.value.date] : []
+      );
+      setMarkedWeek({ week, dates });
     });
+    return () => { active = false; };
+  }, [focused, showAll, week, marksRevision, scheduleRevision, routeDate]);
 
-    return unsubscribe;
-  }, [selectedStartDate, route.params?.date, currentFilter, refreshing]);
-
-  if (state.isLoading || preachersContext.state.isLoading) {
-    return <Loading />;
-  }
-
-  const cartDays = Array.isArray(state.cartDay)
-    ? state.cartDay
-    : state.cartDay
-    ? [state.cartDay]
-    : [];
-  const currentCartDay = cartDays[selectedPlaceIndex];
+  const loading = state.isLoading || preachersContext.state.isLoading;
+  const weekHours = state.cartHours?.filter(hour => inScheduleWeek(hour.cartDay?.date, selectedStartDate)) ?? [];
 
   return (
-    <ScrollView
-      stickyHeaderIndices={[0]}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-      }
-    >
-      {currentFilter === mainTranslate.t("all") && (
-        <View
-          style={[
-            styles.titleContainer,
-            { backgroundColor: settingsContext.state.mainColor },
-          ]}
-        >
-          <>
-            <Text
-              style={[
-                styles.chosenDate,
-                {
-                  color: "white",
-                  fontSize: 21 + settingsContext.state.fontIncrement,
-                },
-              ]}
-            >
-              {selectedStartDate.toLocaleDateString()}
-            </Text>
-
-            {cartDays.length > 1 ? (
-              // 🔹 Jeśli jest kilka miejsc, pokaż przełącznik
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <View style={styles.screen}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: dockInset + (canEdit && showAll ? 76 : 0) }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        <WeekPicker showDays={showAll} markedDates={markedWeek?.week === week ? markedWeek.dates : []} />
+        {loading && !refreshing ? <Loading /> : <>
+        {showAll && cartDays.length > 1 && (
+          <View style={styles.locations}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.locationList}>
                 {cartDays.map((day, index) => (
-                  <TouchableOpacity
-                    key={day._id || index}
+                  <Pressable key={day._id} accessibilityRole="button"
+                    accessibilityState={{ selected: index === activePlaceIndex }}
                     onPress={() => setSelectedPlaceIndex(index)}
-                    style={{ marginRight: 10, marginBottom: 7 }}
-                  >
-                    <Text
-                      style={[
-                        styles.place,
-                        {
-                          color:
-                            index === selectedPlaceIndex
-                              ? "white"
-                              : "rgba(255,255,255,0.6)",
-
-                          ...(index === selectedPlaceIndex
-                            ? {
-                                borderBottomColor: "white",
-                                borderBottomWidth: 2,
-                              }
-                            : {}),
-                          fontSize: 17 + settingsContext.state.fontIncrement,
-                        },
-                      ]}
-                    >
-                      {day.place}
-                    </Text>
-                  </TouchableOpacity>
+                    style={[styles.location, index === activePlaceIndex && { backgroundColor: settingsContext.state.mainColor + "28" }]}>
+                    <Text style={[styles.place, { fontSize: 15 + settingsContext.state.fontIncrement }]}>{day.place}</Text>
+                  </Pressable>
                 ))}
               </ScrollView>
-            ) : (
-              currentCartDay && (
-                <Text
-                  style={[
-                    styles.place,
-                    {
-                      color: "white",
-                      fontSize: 17 + settingsContext.state.fontIncrement,
-                    },
-                  ]}
-                >
-                  {currentCartDay.place}
-                </Text>
-              )
-            )}
-          </>
-        </View>
-      )}
 
-      {authContext.state.whoIsLoggedIn !== "admin" && (
-        <TopMenu
-          state={currentFilter}
-          data={filters}
-          updateState={setCurrentFilter}
-        />
-      )}
-      <View
-        style={[
-          styles.container,
-          isDesktop && { width: "50%", marginHorizontal: "auto" },
-        ]}
-      >
-        {currentFilter === mainTranslate.t("all") ? (
-          <>
-            <CalendarPicker
-              startFromMonday={true}
-              selectedDayColor={`${settingsContext.state.mainColor}60`}
-              todayBackgroundColor={`${settingsContext.state.mainColor}30`}
-              months={months}
-              weekdays={weekdays}
-              selectMonthTitle={
-                months[selectedStartDate.getMonth()] +
-                " " +
-                selectedStartDate.getFullYear()
-              }
-              previousTitle={"←"}
-              nextTitle={"→"}
-              selectedStartDate={selectedStartDate}
-              onDateChange={onDateChange}
-              nextTitleStyle={{
-                fontSize: 20 + settingsContext.state.fontIncrement,
-              }}
-              previousTitleStyle={{
-                fontSize: 20 + settingsContext.state.fontIncrement,
-              }}
-              monthTitleStyle={{
-                fontSize: 18 + settingsContext.state.fontIncrement,
-              }}
-              yearTitleStyle={{
-                fontSize: 18 + settingsContext.state.fontIncrement,
-              }}
-              selectedDayTextStyle={{
-                fontSize: 14 + settingsContext.state.fontIncrement,
-              }}
-              textStyle={{ fontSize: 14 + settingsContext.state.fontIncrement }}
-            />
-            <View style={styles.resultContainer}>
-              {currentCartDay ? (
-                <>
-                  <FlatList
-                    keyExtractor={(hour) => hour._id}
-                    data={currentCartDay.hours}
-                    renderItem={({ item }) => (
-                      <CartsScheduleHours
-                        hour={item}
-                        preachers={preachersContext.state.allPreachers!}
-                        day={currentCartDay}
-                        dayItems={cartDays.length}
-                        refresh={onRefresh}
-                      />
-                    )}
-                    contentContainerStyle={{ marginBottom: 50 }}
-                    scrollEnabled={false}
-                  />
-                </>
-              ) : (
-                <NotFound title={cartScheduleTranslate.t("noEntry")} />
-              )}
-              {(authContext.state.whoIsLoggedIn === "admin" || preachersContext.state?.preacher?.roles.includes("can_edit_cartSchedule")) && <Modification
-                date={selectedStartDate.toISOString()}
-                cartDay={currentCartDay}
-                dayItems={cartDays.length}
-              />}
-            </View>
-          </>
-        ) : (
-          <>
-            {state.cartHours?.length !== 0 ? (
-              <FlatList
-                keyExtractor={(hour) => hour._id}
-                data={state.cartHours}
-                renderItem={({ item }) => (
+          </View>
+        )}
+
+        {authContext.state.whoIsLoggedIn === "preacher" && preachersContext.state.preacher && (
+          <TopMenu
+            state={currentFilter}
+            data={filters}
+            updateState={setCurrentFilter}
+          />
+        )}
+        <View
+          style={[
+            styles.container,
+            isDesktop && { width: "50%", marginHorizontal: "auto" },
+          ]}
+        >
+          {currentFilter === mainTranslate.t("all") ? (
+            <>
+              <View style={styles.resultContainer}>
+                {currentCartDay ? (
                   <>
-                    <Text
-                      style={[
-                        styles.myDate,
-                        { fontSize: 18 + settingsContext.state.fontIncrement },
-                      ]}
-                    >
-                      {item.cartDay.date} -{" "}
-                      {settingsContext.state.format12h
-                        ? convertTo12HourRange(item.timeDescription)
-                        : item.timeDescription}{" "}
-                      - {item.cartDay.place}
-                    </Text>
-                    <IconLink
-                      onPress={() =>
-                        addCartAssignmentToCalendar(
-                          item.cartDay.date,
-                          item.timeDescription,
-                          item.cartDay.place
-                        )
-                      }
-                      iconName="calendar-month-outline"
-                      description={mainTranslate.t("addToCalendar")}
-                      isCentered={true}
+                    <FlatList
+                      keyExtractor={(hour) => hour._id}
+                      data={currentCartDay.hours}
+                      renderItem={({ item }) => (
+                        <CartsScheduleHours
+                          hour={item}
+                          preachers={preachersContext.state.allPreachers!}
+                          day={currentCartDay}
+                          dayItems={cartDays.length}
+                        />
+                      )}
+                      contentContainerStyle={{ marginBottom: 50 }}
+                      scrollEnabled={false}
                     />
                   </>
+                ) : (
+                  <NotFound title={cartScheduleTranslate.t("noEntry")} />
                 )}
-                scrollEnabled={false}
-              />
-            ) : (
-              <NotFound title={cartScheduleTranslate.t("noAssignments")} />
-            )}
-          </>
-        )}
-      </View>
-    </ScrollView>
+
+              </View>
+            </>
+          ) : (
+            <>
+              {weekHours.length !== 0 ? (
+                <FlatList
+                  keyExtractor={(hour) => hour._id}
+                  data={weekHours}
+                  renderItem={({ item }) => (
+                    <AssignmentCard date={item.cartDay.date} icon={scheduleIcons.carts}
+                      title={settingsContext.state.format12h ? convertTo12HourRange(item.timeDescription) : item.timeDescription}
+                      detail={item.cartDay.place}
+                      onCalendar={() => addCartAssignmentToCalendar(item.cartDay.date, item.timeDescription, item.cartDay.place)} />
+                  )}
+                  scrollEnabled={false}
+                />
+              ) : (
+                <NotFound title={cartScheduleTranslate.t("noAssignments")} />
+              )}
+            </>
+          )}
+        </View>
+        </>}
+      </ScrollView>
+      {showAll && canEdit && <Modification canDelete={isAdmin}
+        date={selectedStartDate.toISOString()} cartDay={!loading ? currentCartDay : undefined}
+        dayItems={cartDays.length} />}
+    </View>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = themedStyles(palette => StyleSheet.create({
+  screen: { flex: 1 },
   container: {
     padding: 15,
-  },
-  month: {
-    fontSize: 17,
-    fontFamily: "MontserratRegular",
   },
   resultContainer: {
     marginTop: 20,
   },
-  titleContainer: {
-    display: "flex",
-    flex: 1,
-    flexDirection: "column",
-    justifyContent: "space-between",
-    alignItems: Platform.OS === "web" ? "center": "flex-start",
-    paddingHorizontal: 15,
-    paddingVertical: 7,
-  },
-  myDate: {
-    fontSize: 18,
-    fontFamily: "PoppinsRegular",
-    textAlign: "center",
-    marginVertical: 10,
-  },
-  chosenDate: {
-    color: "#1F8AAD",
-    fontSize: 25,
-    fontFamily: "PoppinsSemiBold",
-  },
-  place: {
-    color: "#1F8AAD",
-    fontSize: 17,
-    fontFamily: "PoppinsRegular",
-  },
-});
+  locations: { alignItems: "center", paddingHorizontal: 16 },
+  locationList: { gap: 6 },
+  location: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14, borderRadius: 22, backgroundColor: palette.field },
+  place: { color: palette.text, fontFamily: "InterSemiBold" },
+}));
 
 export default CartsScheduleIndexScreen;

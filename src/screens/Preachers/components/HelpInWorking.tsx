@@ -1,3 +1,4 @@
+import { localizedText } from "../../../i18n/text";
 import { Alert, Share } from "react-native";
 import IconLink from "../../../commonComponents/IconLink"
 
@@ -25,7 +26,7 @@ const HelpInWorking: React.FC = () => {
     return (
         <IconLink
             onPress={onShare} 
-            description="Poproś o pomoc w opracowaniu terenu"
+            description={localizedText("Poproś o pomoc w opracowaniu terenu", "Ask for help covering the territory")}
             isCentered
             iconName="handshake-outline"
         />
