@@ -85,7 +85,12 @@ const CongregationsLoginScreen: React.FC<CongregationsLoginScreenProps> = ({ rou
                     onPress={() => logInPreacher(link)}
                     isLoading={state.isLoading}
                 />
-                <InfoText text={authTranslate.t("specialLinkInstruction")} />
+                <InfoText text={authTranslate.t("specialLinkInstruction", {
+                    openLogin: localizedText("Mam już konto – zaloguj mnie", "I already have an account – sign in"),
+                    publisher: labels[1],
+                    linkField: authTranslate.t("specialLinkLabel"),
+                    signIn: authTranslate.t("loginButtonText"),
+                })} />
             
             </>}
             
