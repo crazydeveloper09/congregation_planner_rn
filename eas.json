@@ -1,4 +1,7 @@
 {
+    "cli": {
+      "appVersionSource": "remote"
+    },
     "build": {
       "development": {
         "distribution": "internal",
@@ -29,6 +32,9 @@
       },
       "production": {
         "channel": "main",
+        "android": {
+          "autoIncrement": "versionCode"
+        },
         "env": {
           "EXPO_PUBLIC_API_URL": "https://congregationplanner.maciejsolutions.pl/"
         }
